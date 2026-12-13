@@ -126,6 +126,10 @@
       "signature": "MarkPaid()",
       "description": "Mark the staged invoice as paid and append it to the shop record."
     },
+    "RequestAdvance": {
+      "signature": "RequestAdvance(amount: number)",
+      "description": "Confirm an advance using the slider amount currently on screen."
+    },
     "PrepareAdvance": {
       "signature": "PrepareAdvance(amount: number)",
       "description": "Prepare an advance request (demo toast / confirm)."
@@ -664,6 +668,21 @@
         "params": {
           "type": "object",
           "properties": {},
+          "additionalProperties": false
+        }
+      },
+      "RequestAdvance": {
+        "description": "Confirm an advance using the slider amount currently on screen.",
+        "params": {
+          "type": "object",
+          "properties": {
+            "amount": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "amount"
+          ],
           "additionalProperties": false
         }
       },

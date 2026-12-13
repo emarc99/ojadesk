@@ -178,63 +178,88 @@ const AdvanceControls = defineComponent({
   }),
   component: ({ props }) => {
     const field = useStateField("advance_amount", props.amount);
-    const amount = Number(field.value ?? Math.min(25, props.maxAdvance || 10));
+    const trigger = useTriggerAction();
+    const max = Math.max(0, props.maxAdvance);
+    const suggested =
+      max <= 0 ? 0 : Math.min(Number(props.amount ?? Math.min(25, max)), max);
+    const amount = Math.min(Number(field.value ?? suggested), max || 0);
     const sim: AdvanceSimulation = simulateAdvance(
       amount,
-      props.maxAdvance,
+      max,
       props.avgSale ?? 12,
     );
+    const canRequest = max > 0 && sim.withinCap;
 
     return (
       <div className="oja-card oja-advance">
         <p className="oja-label">Advance simulator</p>
         <h2>Simulate working capital</h2>
         <p className="oja-muted">
-          Cap {props.maxAdvance} USDC · drag to update — numbers from code, not the model
+          Cap {max} USDC · drag to update — numbers from code, not the model
         </p>
-        <div className="oja-slider-row">
-          <input
-            type="range"
-            min={0}
-            max={Math.max(props.maxAdvance, 1)}
-            step={1}
-            value={Math.min(amount, Math.max(props.maxAdvance, 1))}
-            onChange={(e) => field.setValue(Number(e.target.value))}
-          />
-          <strong>{sim.amount} USDC</strong>
-        </div>
-        <div className="oja-kpi-row">
-          <div className="oja-kpi">
-            <p className="oja-label">Fee (5%)</p>
-            <p className="oja-kpi-value">{sim.fee} USDC</p>
-          </div>
-          <div className="oja-kpi">
-            <p className="oja-label">Total due</p>
-            <p className="oja-kpi-value">{sim.totalDue} USDC</p>
-          </div>
-          <div className="oja-kpi">
-            <p className="oja-label">Sales to clear</p>
-            <p className="oja-kpi-value">~{sim.estimatedSalesToClear}</p>
-          </div>
-        </div>
-        <div className={`oja-risk is-${sim.risk}`}>
-          <span>{sim.risk.toUpperCase()}</span>
-          <span>{sim.riskLabel}</span>
-        </div>
-        {!sim.withinCap ? (
-          <p className="oja-warn">Above your max advance — request will be blocked.</p>
-        ) : null}
-        <div className="oja-timeline">
-          <p className="oja-label">Repayment from sales ({sim.repayPercent}% each)</p>
-          <ol>
-            {sim.steps.slice(0, 6).map((step) => (
-              <li key={step.saleIndex}>
-                Sale {step.saleIndex}: pay {step.payment} → {step.remaining} left
-              </li>
-            ))}
-            {sim.steps.length > 6 ? <li>…</li> : null}
-          </ol>
-        </div>
+        {max <= 0 ? (
+          <p className="oja-warn">Not eligible for an advance yet — finish the Need list first.</p>
+        ) : (
+          <>
+            <div className="oja-slider-row">
+              <input
+                type="range"
+                min={1}
+                max={max}
+                step={1}
+                aria-label="Advance amount in USDC"
+                value={Math.max(1, Math.min(amount || 1, max))}
+                onChange={(e) => field.setValue(Number(e.target.value))}
+              />
+              <strong>{sim.amount} USDC</strong>
+            </div>
+            <div className="oja-kpi-row">
+              <div className="oja-kpi">
+                <p className="oja-label">Fee (5%)</p>
+                <p className="oja-kpi-value">{sim.fee} USDC</p>
+              </div>
+              <div className="oja-kpi">
+                <p className="oja-label">Total due</p>
+                <p className="oja-kpi-value">{sim.totalDue} USDC</p>
+              </div>
+              <div className="oja-kpi">
+                <p className="oja-label">Sales to clear</p>
+                <p className="oja-kpi-value">~{sim.estimatedSalesToClear}</p>
+              </div>
+            </div>
+            <div className={`oja-risk is-${sim.risk}`}>
+              <span>{sim.risk.toUpperCase()}</span>
+              <span>{sim.riskLabel}</span>
+            </div>
+            {!sim.withinCap ? (
+              <p className="oja-warn">Above your max advance — request will be blocked.</p>
+            ) : null}
+            <div className="oja-timeline">
+              <p className="oja-label">Repayment from sales ({sim.repayPercent}% each)</p>
+              <ol>
+                {sim.steps.slice(0, 6).map((step) => (
+                  <li key={step.saleIndex}>
+                    Sale {step.saleIndex}: pay {step.payment} → {step.remaining} left
+                  </li>
+                ))}
+                {sim.steps.length > 6 ? <li>…</li> : null}
+              </ol>
+            </div>
+            <button
+              type="button"
+              className="oja-btn oja-btn-primary"
+              disabled={!canRequest}
+              onClick={() =>
+                trigger(`Request ${sim.amount} USDC`, undefined, {
+                  type: "RequestAdvance",
+                  params: { amount: sim.amount },
+                } as never)
+              }
+            >
+              Request {sim.amount} USDC
+            </button>
+          </>
+        )}
       </div>
     );
   },
@@ -385,6 +410,14 @@ export const markPaid = defineAction({
   params: z.object({}),
 });
 
+export const requestAdvance = defineAction({
+  name: "RequestAdvance",
+  description: "Confirm an advance using the slider amount currently on screen.",
+  params: z.object({
+    amount: z.number(),
+  }),
+});
+
 export const prepareAdvance = defineAction({
   name: "PrepareAdvance",
   description: "Prepare an advance request (demo toast / confirm).",
@@ -422,7 +455,7 @@ export const library = createLibrary({
     ActionBar,
     Callout,
   ],
-  actions: [markPaid, prepareAdvance, showCheat],
+  actions: [markPaid, requestAdvance, prepareAdvance, showCheat],
   componentGroups: [
     {
       name: "Layout",
