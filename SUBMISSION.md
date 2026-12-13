@@ -11,7 +11,7 @@ Build is live. Demo Mode works without a Gateway key. **71/150 credit spots** we
 | Track | **Application** |
 | Repo | `https://github.com/emarc99/ojadesk` |
 | Live | `https://burnthechat.vercel.app` |
-| Demo | YouTube or Loom URL (mp4 ready — upload below) |
+| Demo | `https://github.com/emarc99/ojadesk/releases/download/v0.1.0/ojadesk-demo.mp4` (form accepts any public https; YT/Loom also fine) |
 
 ## Demo video (already recorded)
 
