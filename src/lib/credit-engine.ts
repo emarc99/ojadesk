@@ -1,4 +1,4 @@
-/** Pure credit math ported from Òjà. No chain / RPC. */
+/** Pure credit math. No chain / RPC. */
 
 export const CREDIT_LADDER = [10, 25, 50, 100] as const;
 export const MAX_ADVANCE_SHARE = 0.3;

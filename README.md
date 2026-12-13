@@ -4,7 +4,7 @@
 
 Coral Atelier UI for [Burn the Chat](https://www.burnthechat.com/) (Application track). Plain-language prompts become interactive OpenUI screens (sale, credit, advance, confirm) — not a text wall. Live mode defaults to **Claude Sonnet 5.5** (Astra / Opus / Neon also available).
 
-Built by the creator of **Òjà** (MLH Solana Hackathon: 1st overall · DeFi · AI · Best Beginner). Same idea, OpenUI-native: sales → credit → self-repaying advance, with **AI proposes, code verifies**.
+OpenUI-native merchant desk: sales → credit → self-repaying advance, with **AI proposes, code verifies**.
 
 ## What it does
 
@@ -24,7 +24,7 @@ Demo Mode (on by default) streams deterministic golden OpenUI Lang so demos neve
 
 - Next.js 16 + TypeScript  
 - OpenUI (`@openuidev/react-lang`, Gateway)  
-- Pure credit engine ported from Òjà (no wallet required for the happy path)
+- Pure credit engine (no wallet required for the happy path)
 
 ## Run
 
