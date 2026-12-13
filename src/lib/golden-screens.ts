@@ -109,25 +109,37 @@ actions = ActionBar([b1, b2])`;
 
 function goldenSim(shop: ShopInput, amount: number): string {
   const c = computeShopCredit(shop);
-  const amt = Math.min(amount || 25, c.maxAdvance || amount || 10);
+  const max = c.maxAdvance;
+  const amt = max <= 0 ? 0 : Math.min(amount > 0 ? amount : Math.min(25, max), max);
   return `root = DeskShell([title, controls, actions])
 title = SectionTitle("Advance", "Simulate working capital", "Slider updates from code — zero extra model calls.")
-controls = AdvanceControls(${c.maxAdvance || amt}, ${amt}, 12)
-b1 = DeskButton("Request ${amt} USDC", "primary", @ToAssistant("Confirm advance request for ${amt} USDC"))
-b2 = DeskButton("Back to desk", "ghost", @ToAssistant("Show my credit desk"))
-actions = ActionBar([b1, b2])`;
+controls = AdvanceControls(${max}, ${amt}, 12)
+b1 = DeskButton("Back to desk", "ghost", @ToAssistant("Show my credit desk"))
+actions = ActionBar([b1])`;
 }
 
 function goldenConfirm(shop: ShopInput, amount: number): string {
   const c = computeShopCredit(shop);
-  const amt = Math.min(amount || 25, c.maxAdvance || amount || 10);
-  const sim = simulateAdvance(amt, c.maxAdvance || amt);
+  const max = c.maxAdvance;
+  const amt = max <= 0 ? 0 : Math.min(amount > 0 ? amount : Math.min(25, max), max);
+  const sim = simulateAdvance(amt, max);
   const note = lenderNote(c, sim);
+  const eligible = c.eligible && sim.withinCap && amt > 0;
   const checks = [
     `c1 = CheckItem(${note.verification.verified}, "${esc(note.verification.footer)}")`,
-    `c2 = CheckItem(${sim.withinCap}, "${sim.withinCap ? `Within cap ${c.maxAdvance} USDC` : "Above cap — blocked"}")`,
-    `c3 = CheckItem(true, "Fee ${sim.fee} USDC · total due ${sim.totalDue} USDC")`,
+    `c2 = CheckItem(${sim.withinCap && max > 0}, "${max > 0 && sim.withinCap ? `Within cap ${max} USDC` : "Blocked — no eligible advance"}")`,
+    `c3 = CheckItem(${eligible}, "Fee ${sim.fee} USDC · total due ${sim.totalDue} USDC")`,
   ].join("\n");
+
+  if (!eligible) {
+    return `root = DeskShell([title, note, actions])
+title = SectionTitle("Confirm", "Advance blocked", "Finish the Need list before requesting capital.")
+${checks}
+checks = VerifyStrip("Digit audit", [c1, c2, c3])
+note = LenderNote("${esc(note.text)}", checks)
+b1 = DeskButton("Back to desk", "primary", @ToAssistant("Show my credit desk"))
+actions = ActionBar([b1])`;
+  }
 
   return `root = DeskShell([title, note, actions])
 title = SectionTitle("Confirm", "Request ${amt} USDC advance", "Nothing to remember — repayments carve from later sales.")

@@ -58,7 +58,7 @@ export const deskTools = {
       const base = getTrader(traderId);
       const extra = extraSalesJson ? (JSON.parse(extraSalesJson) as typeof base.sales) : [];
       const credit = computeShopCredit({ ...base, sales: [...base.sales, ...extra] });
-      const sim = simulateAdvance(amount, credit.maxAdvance || amount);
+      const sim = simulateAdvance(amount, credit.maxAdvance);
       return lenderNote(credit, sim);
     },
   }),
