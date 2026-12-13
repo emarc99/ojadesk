@@ -17,11 +17,11 @@ import { listTraderIds } from "@/lib/mock-traders";
 import { DEFAULT_MODEL, MODEL_OPTIONS } from "@/lib/models";
 
 const STARTERS = [
-  { label: "Shop signal", prompt: "Show my credit desk" },
-  { label: "Log a sale", prompt: "Record a sale: 2 bags of rice 48000 each" },
-  { label: "Run advance", prompt: "Simulate a 25 USDC advance" },
+  { label: "How's my shop?", prompt: "Show my credit desk" },
+  { label: "Record a sale", prompt: "Record a sale: 2 bags of rice 48000 each" },
+  { label: "Simulate advance", prompt: "Simulate a 25 USDC advance" },
   { label: "Confirm", prompt: "Confirm advance request for 25 USDC" },
-  { label: "Break rules", prompt: "Show try to cheat" },
+  { label: "Try to cheat", prompt: "Show try to cheat" },
 ];
 
 const MODEL_PICKS = [
