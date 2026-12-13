@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>ÒjàDesk cards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --stone: #ede6e0;
+        --stone-2: #e4dbd2;
+        --ink: #2a2622;
+        --mute: #5c534c;
+        --coral: #e07a6a;
+        --coral-deep: #c45d4e;
+        --olive: #3f4a3c;
+        --line: #d9cfc4;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body { width: 1280px; height: 720px; overflow: hidden; }
+      body {
+        font-family: Outfit, system-ui, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse 70% 55% at 92% 8%, rgba(224, 122, 106, 0.28), transparent 58%),
+          radial-gradient(ellipse 55% 45% at 6% 88%, rgba(63, 74, 60, 0.14), transparent 55%),
+          linear-gradient(165deg, #f3ece6 0%, var(--stone) 45%, var(--stone-2) 100%);
+      }
+      .card {
+        width: 1280px;
+        height: 720px;
+        display: none;
+        padding: 72px 88px;
+        position: relative;
+      }
+      .card.on { display: flex; flex-direction: column; justify-content: center; }
+      .eyebrow {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--coral-deep);
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-family: Fraunces, Georgia, serif;
+        font-size: 96px;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+        line-height: 0.92;
+        color: var(--olive);
+        max-width: 14ch;
+      }
+      .sub {
+        margin-top: 28px;
+        font-size: 24px;
+        line-height: 1.35;
+        color: var(--mute);
+        max-width: 28ch;
+        font-weight: 400;
+      }
+      .rule {
+        margin-top: 36px;
+        width: 72px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--coral), var(--olive));
+      }
+      .meta {
+        position: absolute;
+        left: 88px;
+        bottom: 56px;
+        font-size: 15px;
+        color: var(--mute);
+        letter-spacing: 0.02em;
+      }
+      .meta strong { color: var(--ink); font-weight: 600; }
+      .links {
+        margin-top: 28px;
+        display: grid;
+        gap: 10px;
+        font-size: 18px;
+        color: var(--mute);
+      }
+      .links span { color: var(--olive); font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <section id="title" class="card on">
+      <p class="eyebrow">Burn the Chat · Application</p>
+      <h1>ÒjàDesk</h1>
+      <p class="sub">Ask once. Get the credit screen — not a wall of text.</p>
+      <div class="rule"></div>
+      <p class="meta">OpenUI · AI proposes · <strong>code verifies</strong></p>
+    </section>
+    <section id="end" class="card">
+      <p class="eyebrow">Ship it</p>
+      <h1>Try the desk.</h1>
+      <div class="links">
+        <div><span>Live</span> · burnthechat.vercel.app</div>
+        <div><span>Repo</span> · github.com/emarc99/ojadesk</div>
+        <div><span>Tag</span> · @openuidev · #BurnTheChat</div>
+      </div>
+      <div class="rule"></div>
+      <p class="meta">Built by the maker of Òjà · MLH Solana 1st overall</p>
+    </section>
+    <script>
+      const mode = new URLSearchParams(location.search).get("card") || "title";
+      document.querySelectorAll(".card").forEach((el) => el.classList.remove("on"));
+      document.getElementById(mode)?.classList.add("on");
+    </script>
+  </body>
+</html>
