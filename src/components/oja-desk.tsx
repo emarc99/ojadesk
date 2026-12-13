@@ -66,7 +66,7 @@ export default function OjaDesk() {
   );
 
   const runPrompt = useCallback(
-    async (text: string) => {
+    async (text: string, sessionOverride?: ShopSession, toastAfter?: string) => {
       const trimmed = text.trim();
       if (!trimmed || isStreaming) return;
       setError(null);
@@ -75,13 +75,14 @@ export default function OjaDesk() {
       setResponse("");
       setPrompt("");
 
-      let nextSession = session;
+      let nextSession = sessionOverride ?? session;
       if (
+        !sessionOverride &&
         /sale|sold|bags|invoice|rice|₦|\d+\s+\w+/i.test(trimmed) &&
         !/credit|desk|score|simulate|advance|cheat|confirm/i.test(trimmed)
       ) {
         nextSession = parseAndStageSale(
-          session,
+          nextSession,
           trimmed.replace(/^record a sale:?\s*/i, ""),
         );
         setSession(nextSession);
@@ -124,6 +125,7 @@ export default function OjaDesk() {
           setResponse(acc);
         }
         setResponse(acc);
+        if (toastAfter) setToast(toastAfter);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Something went wrong");
       } finally {
@@ -146,14 +148,24 @@ export default function OjaDesk() {
         return;
       }
       if (event.type === "MarkPaid") {
-        setSession((s) => {
-          const staged =
-            s.lastInvoice ??
-            parseAndStageSale(s, "2 bags of rice 48000 each").lastInvoice;
-          return markInvoicePaid({ ...s, lastInvoice: staged });
-        });
-        setToast("Sale locked into the record. Credit signal updated.");
-        void runPrompt("Show my credit desk");
+        if (!session.lastInvoice) {
+          setError("No staged invoice to mark paid.");
+          return;
+        }
+        const next = markInvoicePaid(session);
+        setSession(next);
+        void runPrompt(
+          "Show my credit desk",
+          next,
+          "Sale locked into the record. Credit signal updated.",
+        );
+        return;
+      }
+      if (event.type === "RequestAdvance") {
+        const amount = Number(event.params.amount);
+        const next = { ...session, lastAdvanceAmount: amount };
+        setSession(next);
+        void runPrompt(`Confirm advance request for ${amount} USDC`, next);
         return;
       }
       if (event.type === "PrepareAdvance") {
@@ -166,7 +178,7 @@ export default function OjaDesk() {
         void runPrompt("Show try to cheat");
       }
     },
-    [runPrompt],
+    [runPrompt, session],
   );
 
   return (
