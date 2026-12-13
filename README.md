@@ -2,7 +2,7 @@
 
 **Generative credit console — ask once, get the screen.**
 
-Night-signal UI for [Burn the Chat](https://www.burnthechat.com/) (Application track). Plain-language prompts become interactive OpenUI screens (sale, credit, advance, confirm) — not a text wall. Live mode defaults to **Claude Sonnet 5.5** (Astra / Opus / Neon also available).
+Coral Atelier UI for [Burn the Chat](https://www.burnthechat.com/) (Application track). Plain-language prompts become interactive OpenUI screens (sale, credit, advance, confirm) — not a text wall. Live mode defaults to **Claude Sonnet 5.5** (Astra / Opus / Neon also available).
 
 Built by the creator of **Òjà** (MLH Solana Hackathon: 1st overall · DeFi · AI · Best Beginner). Same idea, OpenUI-native: sales → credit → self-repaying advance, with **AI proposes, code verifies**.
 
@@ -17,7 +17,8 @@ Built by the creator of **Òjà** (MLH Solana Hackathon: 1st overall · DeFi · 
 Demo Mode (on by default) streams deterministic golden OpenUI Lang so demos never flop. Turn it off and set `THESYS_API_KEY` to use OpenUI Gateway live.
 
 **Live:** [https://burnthechat.vercel.app](https://burnthechat.vercel.app)  
-(If Vercel Deployment Protection is on, disable it in the project settings so judges can open the link without signing in.)
+**Repo:** [https://github.com/emarc99/ojadesk](https://github.com/emarc99/ojadesk)  
+**Demo video:** [release v0.1.0](https://github.com/emarc99/ojadesk/releases/tag/v0.1.0) (upload to YouTube/Loom for the form)
 
 ## Stack
 
