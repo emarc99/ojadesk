@@ -4,6 +4,7 @@ import {
   simulateAdvance,
 } from "@/lib/credit-engine";
 import { getTrader } from "@/lib/mock-traders";
+import { rejectUntrustedOrigin } from "@/lib/request-guard";
 import { defaultSession, type ShopSession } from "@/lib/shop-state";
 
 export const runtime = "nodejs";
@@ -28,10 +29,8 @@ export async function POST(
   req: Request,
   ctx: { params: Promise<{ name: string }> },
 ) {
-  const origin = req.headers.get("origin");
-  if (!origin && process.env.NODE_ENV === "production") {
-    return Response.json({ error: "Forbidden" }, { status: 403 });
-  }
+  const blocked = rejectUntrustedOrigin(req);
+  if (blocked) return blocked;
 
   const { name } = await ctx.params;
   const body = (await req.json()) as Record<string, unknown>;

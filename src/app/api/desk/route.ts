@@ -7,6 +7,7 @@ import { deskTools } from "@/lib/desk-tools";
 import { goldenProgram, parseAmount } from "@/lib/golden-screens";
 import { DEFAULT_MODEL, resolveRequestedModel } from "@/lib/models";
 import { promptOptions } from "@/lib/prompt-options";
+import { rejectUntrustedOrigin } from "@/lib/request-guard";
 import { defaultSession, type ShopSession } from "@/lib/shop-state";
 
 const { promptOptions: _specPrompt, ...library } = librarySpec;
@@ -14,10 +15,8 @@ const { promptOptions: _specPrompt, ...library } = librarySpec;
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  const origin = req.headers.get("origin");
-  if (!origin && process.env.NODE_ENV === "production") {
-    return new Response("Forbidden", { status: 403 });
-  }
+  const blocked = rejectUntrustedOrigin(req);
+  if (blocked) return blocked;
 
   const body = (await req.json()) as {
     prompt?: string;
