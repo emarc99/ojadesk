@@ -1,6 +1,6 @@
 # ÒjàDesk — 60s demo script
 
-**Setup:** Demo Mode ON · trader `strong` · desktop browser · quiet audio
+**Setup:** Demo Mode ON · trader `strong` · desktop browser · voiceover + captions
 
 | Time | Action | Say / overlay |
 |---|---|---|
@@ -34,7 +34,7 @@ https://github.com/emarc99/ojadesk
 
 - `demo/ojadesk-demo.mp4` — upload to YouTube (unlisted) or Loom for the form
 - Release: https://github.com/emarc99/ojadesk/releases/tag/v0.1.0
-- Mirror: https://files.catbox.moe/4wxcgz.mp4
+- Mirror: https://files.catbox.moe/ntotag.mp4
 
 ## X intent
 

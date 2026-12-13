@@ -12,7 +12,9 @@
     "deploy": "openui deploy",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/credit-engine.test.ts"
+    "test": "tsx --test src/lib/credit-engine.test.ts",
+    "demo:record": "node scripts/record-demo.mjs",
+    "demo:build": "node scripts/build-demo.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.72",
