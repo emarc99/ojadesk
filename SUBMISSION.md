@@ -18,7 +18,7 @@ Build is live. Demo Mode works without a Gateway key.
 - Local: `C:\Users\LENOVO\Documents\devposts\burnthechat\demo\ojadesk-demo.mp4`
 - Rebuild: `npm run demo:build`
 - GitHub Release: https://github.com/emarc99/ojadesk/releases/tag/v0.1.0
-- Mirror: https://files.catbox.moe/ntotag.mp4
+- Mirror: https://files.catbox.moe/3rfmd7.mp4
 
 Upload the mp4 to YouTube as **Unlisted**, then paste the watch URL into the form.
 
