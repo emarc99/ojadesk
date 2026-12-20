@@ -4,7 +4,7 @@ const MONID = "https://api.monid.ai";
 const PROVIDER = "search1api";
 const ENDPOINT = "/search";
 const MAX_COST = 0.01;
-const MAX_FOODS = 4;
+const MAX_FOODS = 6;
 
 export type MarketHit = {
   title: string;
@@ -42,6 +42,12 @@ const FOODS: FoodDef[] = [
   { id: "rice", re: /\brice\b/gi },
   { id: "beans", re: /\bbeans?\b/gi },
   { id: "chicken", re: /\bchickens?\b/gi },
+  { id: "salad", re: /\bsalads?\b/gi },
+  { id: "lettuce", re: /\blettuces?\b/gi },
+  { id: "cabbage", re: /\bcabbages?\b/gi },
+  { id: "cucumber", re: /\bcucumbers?\b/gi },
+  { id: "carrot", re: /\bcarrots?\b/gi },
+  { id: "okra", re: /\bokras?\b|\bokro\b/gi },
   { id: "yam", re: /\byams?\b/gi },
   { id: "garri", re: /\bgarr?i\b/gi },
   { id: "eggs", re: /\beggs?\b/gi },
@@ -80,10 +86,26 @@ export function askedFoods(query: string): string[] {
   return found.sort((a, b) => a.index - b.index).map((row) => row.id);
 }
 
+function saladAlias(item: string, foodId: string): boolean {
+  return item === "salad" && (foodId === "lettuce" || foodId === "cabbage");
+}
+
+function matchRes(item: string): RegExp[] {
+  const def = foodById(item);
+  if (!def) return [];
+  if (item !== "salad") return [def.re];
+  return [def.re, foodById("lettuce")!.re, foodById("cabbage")!.re];
+}
+
+function foodSearchQuery(food: string): string {
+  if (food === "salad") return "price of salad lettuce Lagos market Nigeria";
+  return `price of ${food} Lagos market Nigeria`;
+}
+
 function otherFoodIndex(text: string, item: string, from: number, toward: "before" | "after"): number {
   let best = -1;
   for (const food of FOODS) {
-    if (food.id === item) continue;
+    if (food.id === item || saladAlias(item, food.id)) continue;
     const re = cloneRe(food.re);
     if (toward === "after") {
       re.lastIndex = from;
@@ -158,7 +180,7 @@ export async function lookupMarket(prompt: string, signal?: AbortSignal): Promis
   const query = marketQuery(prompt);
   const foods = askedFoods(query).slice(0, MAX_FOODS);
   const searches = foods.length
-    ? foods.map((food) => ({ food, query: `price of ${food} Lagos market Nigeria` }))
+    ? foods.map((food) => ({ food, query: foodSearchQuery(food) }))
     : [{ food: "", query }];
 
   const settled = await Promise.allSettled(searches.map((row) => runSearch(row.query, signal)));
@@ -247,7 +269,7 @@ export type ItemPrice = {
   unit: string;
 };
 
-const DISTRACTOR = /\b(indomie|noodles?|flavou?r|seasoning|spaghetti)\b/i;
+const DISTRACTOR = /\b(indomie|noodles?|flavou?r|seasoning|spaghetti|seeds?)\b/i;
 
 function perKgFigure(window: string): NairaFigure | null {
   const match = window.match(/([\d,]+(?:\.\d+)?)\s*(?:per\s*kg|\/\s*kg)\b/i);
@@ -273,12 +295,13 @@ function pickFigure(window: string): NairaFigure | null {
 
 /** Price written next to the named food. A rice figure on the same page is not a beans price. */
 export function pricesForItem(hits: MarketHit[], item: string): ItemPrice[] {
-  const def = foodById(item);
-  if (!def) return [];
+  const patterns = matchRes(item);
+  if (!patterns.length) return [];
   const found: ItemPrice[] = [];
   for (const hit of hits) {
-    for (const text of [hit.title, hit.snippet, `${hit.title}. ${hit.snippet}`]) {
-      const itemRe = cloneRe(def.re);
+    for (const text of [hit.title, hit.snippet]) {
+      for (const pattern of patterns) {
+      const itemRe = cloneRe(pattern);
       for (const match of text.matchAll(itemRe)) {
         const afterFood = match.index + match[0].length;
         const prev = otherFoodIndex(text, item, match.index, "before");
@@ -287,9 +310,11 @@ export function pricesForItem(hits: MarketHit[], item: string): ItemPrice[] {
         const end = Math.min(next === -1 ? text.length : next, afterFood + 160);
         const window = text.slice(start, end);
         if (DISTRACTOR.test(window)) continue;
-        const figure = pickFigure(window);
+        const after = text.slice(match.index, end);
+        const figure = pickFigure(after) ?? pickFigure(window);
         if (!figure) continue;
         found.push({ item, hit, figure, unit: unitIn(window) });
+      }
       }
     }
   }

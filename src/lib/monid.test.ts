@@ -89,6 +89,13 @@ describe("askedFoods", () => {
       "beans",
     ]);
   });
+
+  it("keeps salad in a four-food market question", () => {
+    assert.deepEqual(
+      askedFoods("Price of beans, rice, salad, chicken. Salad and all Lagos market Nigeria"),
+      ["beans", "rice", "salad", "chicken"],
+    );
+  });
 });
 
 describe("nairaFigures", () => {
@@ -124,6 +131,25 @@ describe("pricesForItem", () => {
     assert.equal(pricesForItem(mixedUnpriced, "beans").length, 0);
     assert.equal(pricesForItem(mixedUnpriced, "rice").length, 0);
   });
+
+  it("reads a lettuce price for salad and ignores seed listings", () => {
+    const hits: MarketHit[] = [
+      {
+        title: "Salad Bowl Lettuce Seeds (1000 Seeds) Price in Nigeria - FarmPays",
+        link: "https://example.com/seeds",
+        snippet: "2950 - Buy Salad Bowl Lettuce Seeds (1000 Seeds) in Nigeria at ₦2950.00.",
+      },
+      {
+        title: "FRESH SALAD DROP IS LIVE! No more searching around Lagos ...",
+        link: "https://example.com/salad",
+        snippet:
+          "Aug 20, 2026 ... White Mushroom - ₦6,000 Brown Mushroom - ₦6,500 Iceberg Lettuce - ₦7,500 Romaine Lettuce - ₦8,500 Celery - ₦7,500 Cherry ...",
+      },
+    ];
+    const rows = pricesForItem(hits, "salad");
+    assert.ok(rows.some((row) => row.figure.amount === 7500));
+    assert.ok(rows.every((row) => row.figure.amount !== 2950 && row.figure.amount !== 6000));
+  });
 });
 
 describe("marketProgram", () => {
@@ -143,5 +169,26 @@ describe("marketProgram", () => {
     assert.match(program, /chicken ₦/);
     assert.match(program, /beans ₦/);
     assert.doesNotMatch(program, /Not found/);
+  });
+
+  it("draws salad beside beans, rice, and chicken", () => {
+    const saladHits: MarketHit[] = [
+      {
+        title: "FRESH SALAD DROP IS LIVE!",
+        link: "https://example.com/salad",
+        snippet: "Iceberg Lettuce - ₦7,500 Romaine Lettuce - ₦8,500",
+      },
+    ];
+    const program = marketProgram({
+      query: "Price of beans, rice, salad, chicken Lagos market Nigeria",
+      provider: "search1api",
+      endpoint: "/search",
+      costUsd: 0.004,
+      hits: [...beansHits, ...riceHits, ...saladHits, ...chickenHits],
+      foodHits: { beans: beansHits, rice: riceHits, salad: saladHits, chicken: chickenHits },
+    });
+    assert.match(program, /Kpi\("salad"/);
+    assert.match(program, /salad ₦/);
+    assert.match(program, /Ledger unchanged/);
   });
 });
