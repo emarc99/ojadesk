@@ -105,34 +105,30 @@ npm run typecheck
 npm run build
 ```
 
-## Demo video
+## Monid Integration
 
-Watch the live cut: [https://youtu.be/QX8PB4WDGYs](https://youtu.be/QX8PB4WDGYs)
+Monid is the live market tool. A price question never goes to Gemini, and it never writes the shop ledger.
 
-`OjaDesk.mp4` is 2 minutes 20 seconds, 1920×1080, recorded on the live desk with Demo Mode off.
+### When it runs
 
-| Time | On screen |
-|---|---|
-| 0:00 | Mama Bisi desk: score 73, 12 sales, 5 customers, 25 USDC |
-| 0:15 | Spoken ask: price of beans, rice, chicken and salad |
-| 0:20 | Monid market check. One public Lagos price per food. Ledger unchanged |
-| 1:00 | Sale locked. Desk moves to 13 sales, 6 customers, score 78 |
-| 1:30 | Advance slider: amount, 5% fee, total due, sales to clear |
-| 1:45 | Confirm 25 USDC with the lender note and disbursement audit |
-| 2:00 | Advance marked active on the desk |
+`/api/desk` treats a prompt as a market check when it contains `price`, `prices`, `market rate`, `selling for`, `going rate`, or `how much is`. The server then calls Monid. Sale, desk, and advance prompts stay on the credit path.
 
-### Monid in the demo
+### Operations
 
-At 0:15 the trader asks for four Lagos prices. ÒjàDesk does not invent those figures.
+1. **Detect the foods.** The query is scanned for stall foods such as rice, beans, chicken, salad, yam, and garri, in the order the trader said them. Up to 6 foods are priced in one check.
+2. **Search once per food.** Each food gets its own Monid run: `POST https://api.monid.ai/v1/run` with provider `search1api`, endpoint `/search`, and a Lagos market query. `MONID_API_KEY` stays on the server.
+3. **Read the public pages.** Each run returns titles, links, and snippets. If those snippets have no usable price, the same search is run again with page crawl so the desk can read the source page.
+4. **Bind the figure to the food.** A naira amount is kept only when it sits beside that food. A rice price on the same page is not a beans price. Marketplace lines that start with “From ₦” are treated as floors and skipped. Seed listings and noodle flavours are ignored.
+5. **Draw the screen.** `src/lib/market-screen.ts` writes OpenUI Lang: one price tile per food, a verify strip that names the source page, the Monid cost, and **Ledger unchanged**.
+6. **Fail closed.** If Monid cannot run, the desk shows a blocked market screen. It does not invent a price.
 
-1. The desk sends the market prompt to the server.
-2. The server calls Monid `search1api` once per food: beans, rice, chicken, salad.
-3. A naira figure is kept only when it is written next to that food on a public page.
-4. OpenUI draws the market screen: beans ₦1,705, rice ₦38,000, chicken ₦3,500, salad ₦7,500.
-5. The verify strip names the source page beside each price.
-6. The shop ledger stays unchanged. A public price is not a sale until the trader records one.
+### What Monid is not allowed to do
 
-That beat is the Best Use of Monid entry: Monid is the live market tool behind the screen, and the credit math stays in code.
+- It does not stage a sale.
+- It does not change score, volume, or max advance.
+- It does not speak the Monid cost chip. The voice reads the food prices only.
+
+Results are cached on the server for one hour per search. The market screen is the Best Use of Monid path: Monid fetches the public pages, and code decides which figure belongs to which food.
 
 ## Submission
 
