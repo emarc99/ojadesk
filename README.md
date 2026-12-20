@@ -1,36 +1,98 @@
 # ÒjàDesk
 
-**Generative credit console — ask once, get the screen.**
+**A merchant credit desk that answers with screens, not chat.**
 
-Coral Atelier UI for [Burn the Chat](https://www.burnthechat.com/) (Application track). Plain-language prompts become interactive OpenUI screens (sale, credit, advance, confirm) — not a text wall. Live mode defaults to **Claude Sonnet 5.5** (Astra / Opus / Neon also available).
+ÒjàDesk is built for a Lagos market stall. The trader speaks or types a sale, a Lagos market price, or an advance. OpenUI draws the screen for that moment. Gemini writes the live desk. Monid reads public market pages. Code owns every naira, score, fee, and cap.
 
-OpenUI-native merchant desk: sales → credit → self-repaying advance, with **AI proposes, code verifies**.
+**Live desk:** [https://burnthechat.vercel.app](https://burnthechat.vercel.app)  
+**Source:** [https://github.com/emarc99/ojadesk](https://github.com/emarc99/ojadesk)  
+**Demo:** `OjaDesk.mp4` — 2:20 live walkthrough of the current desk
 
-## What it does
+Built for [Burn the Chat](https://www.burnthechat.com/), Application track, and Best Use of Monid.
 
-1. **Sale** — “2 bags of rice 48000 each” → invoice + ✓ checks from code  
-2. **Desk** — giant credit score, KPIs, sparkline, eligibility Need list  
-3. **Simulator** — slider updates fee / risk / repayment **with zero extra model calls**  
-4. **Confirm** — lender note with digit audit → Prepare advance  
-5. **Try to cheat** — canned Blocked results (trust theater)
+## What the desk does
 
-Demo Mode (on by default) streams deterministic golden OpenUI Lang so demos never flop. Turn it off and set `THESYS_API_KEY` to use OpenUI Gateway live.
+| Moment | What the trader does | What the screen shows |
+|---|---|---|
+| Shop | Opens the desk | Score, sales, customers, volume, max advance, eligibility |
+| Market | Asks a Lagos price | Monid results, one price per food, ledger unchanged |
+| Sale | Says two bags of rice | Invoice, code checks, **Mark paid** |
+| Advance | Drags the amount | Fee, risk, sales to clear, then confirm |
+| Voice | Taps **Speak** | Full sentence in, female voice back |
+| Trust | Tries to cheat | Blocked rows, record unchanged |
 
-**Live:** [https://burnthechat.vercel.app](https://burnthechat.vercel.app)  
-**Repo:** [https://github.com/emarc99/ojadesk](https://github.com/emarc99/ojadesk)  
-**Demo video:** [release v0.1.0](https://github.com/emarc99/ojadesk/releases/tag/v0.1.0) (upload to YouTube/Loom for the form)
+Live mode is the default. Demo Mode in Settings is only for a deterministic golden take.
 
-## Stack
+## Architecture
 
-- Next.js 16 + TypeScript  
-- OpenUI (`@openuidev/react-lang`, Gateway)  
-- Pure credit engine (no wallet required for the happy path)
+The browser never sees an API key. Money figures never come from the model.
 
-## Run
+```mermaid
+flowchart LR
+  trader[Trader: Speak or type]
+  desk[OjaDesk renderer]
+  api["/api/desk"]
+  speak["/api/speak"]
+  engine[credit-engine]
+  gemini[Gemini]
+  monid[Monid search]
+  trader --> desk
+  desk --> api
+  desk --> speak
+  api --> engine
+  api -->|sale, desk, advance| gemini
+  api -->|price check| monid
+  speak --> gemini
+  engine --> desk
+  gemini -->|OpenUI Lang| desk
+  monid -->|priced screen| desk
+```
+
+### Request path
+
+1. `src/components/oja-desk.tsx` holds the shop session in `localStorage` under `ojadesk.shop.v1` and posts the prompt to `/api/desk`.
+2. `/api/desk` rejects unknown Origins in production, then routes the prompt:
+   - Market prompt → `src/lib/monid.ts` → Monid `search1api` → `src/lib/market-screen.ts`
+   - Demo Mode or missing Gemini key → `src/lib/golden-screens.ts`
+   - Otherwise Gemini `gemini-3.5-flash-lite` writes OpenUI Lang from shop facts
+3. `@openuidev/react-lang` renders that Lang with the ÒjàDesk library in `src/lib/openui-library.tsx`.
+4. `/api/speak` sends only the screen transcript to Gemini TTS (`gemini-3.8-flash-tts`, voice Aoede).
+
+### What code owns
+
+`src/lib/credit-engine.ts` is the only place that computes:
+
+- eligibility: at least 5 sales and 3 unique customers, no linked-wallet flag, no open advance
+- max advance: ladder cap and 30% of volume
+- fee: 5%
+- repayment: later sales clear the advance
+
+The sale invoice, slider, and lender note all re-read those functions. A market check can show a public price. It cannot stage a sale or move the ledger.
+
+### Market check
+
+Monid is used as a tool, not as a chatbot. For each asked food the server searches Lagos market pages, keeps a naira figure only when it sits beside that food, skips marketplace “from” floors, and draws one OpenUI screen. If the snippets have no price, it crawls the page and reads again.
+
+### Voice
+
+The mic stays open through a short pause, then sends the sentence. Playback reads the title, the food prices, and the lede. It does not read the Monid cost chip.
+
+## Run locally
 
 ```bash
 npm install
-npx @openuidev/cli@latest generate-api-key   # optional for live model; Demo Mode works without it
+```
+
+Copy `.env.example` to `.env.local`:
+
+```bash
+GEMINI_API_KEY=
+MONID_API_KEY=
+```
+
+Keys stay on the server. `THESYS_API_KEY` is optional.
+
+```bash
 npm run generate
 npm run dev
 ```
@@ -38,34 +100,43 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000).
 
 ```bash
-npm test          # credit-engine unit tests
+npm test
 npm run typecheck
 npm run build
 ```
 
-## Demo script (~60 seconds)
+## Demo video
 
-1. Open the live desk (Demo Mode on, trader `strong`).  
-2. Chip **How’s my shop?** — score + Need list streams in.  
-3. Chip **Record a sale** — invoice + VerifyStrip → **Mark paid**.  
-4. Chip **Simulate advance** — drag the slider; meters update instantly.  
-5. **Request** → Confirm with ✓ digit audit → **Prepare advance** toast.  
-6. **Try to cheat** → Blocked · SelfPayment / AdvanceTooLarge / NeedUniquePayers.
+`OjaDesk.mp4` is the current cut: 2 minutes 20 seconds, 1920×1080, recorded on the live desk with Demo Mode off.
 
-Overlay copy: *“The AI can write the lender note. It can’t invent the digits.”*
+| Time | On screen |
+|---|---|
+| 0:00 | Mama Bisi desk: score 73, 12 sales, 5 customers, 25 USDC |
+| 0:15 | Monid market check: beans, rice, chicken, salad. Ledger unchanged |
+| 1:00 | Sale locked. Desk moves to 13 sales, 6 customers, score 78 |
+| 1:30 | Advance slider: amount, 5% fee, total due, sales to clear |
+| 1:45 | Confirm 25 USDC with the lender note and disbursement audit |
+| 2:00 | Advance marked active on the desk |
 
-## Submission (Burn the Chat)
+Upload `OjaDesk.mp4` to YouTube as Unlisted, or to Loom, for the Burn the Chat form.
 
-- **Track:** Application  
-- **One-liner:** Generative merchant desk where every sale builds credit and every number is checked by code.  
-- Demo video (~1 min) + repo link + public post tagging **@openuidev**  
-- Live deploy optional but recommended for votes  
+## Submission
 
-## X hooks
+- Track: Application
+- Bonus: Best Use of Monid
+- One line: Generative merchant desk where every sale builds credit and every number is checked by code.
+- Post on X or LinkedIn and tag `@openuidev`
 
-- The AI can write the lender note. It can’t invent the digits.  
-- Tap cheat. Watch it fail. That’s the product.  
-- Score out of 100. Checklist before credit. No vibes lending.
+```
+ÒjàDesk — a merchant credit desk that answers with screens, not chat.
+
+Speak a sale, a Lagos market price, or an advance. OpenUI draws the desk. Monid reads public prices. Code checks every naira.
+
+https://burnthechat.vercel.app
+https://github.com/emarc99/ojadesk
+
+@openuidev #BurnTheChat
+```
 
 ## Licence
 

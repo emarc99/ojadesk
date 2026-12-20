@@ -1,40 +1,17 @@
-# ÒjàDesk — demo (~56s)
+# ÒjàDesk demo
 
-**Setup:** Demo Mode ON · trader `strong` · `npm run demo:build`
+**File:** `OjaDesk.mp4`  
+**Length:** 2:20  
+**Desk:** [https://burnthechat.vercel.app](https://burnthechat.vercel.app)  
+**Setup:** live mode, Demo Mode off, Mama Bisi Provisions
 
-NetAlpha-style bar: title card → full-bleed product → thin lower-thirds → end card · AriaNeural VO · 1280×720@30 · stereo AAC.
+| Time | On screen |
+|---|---|
+| 0:00 | Credit desk, score 73, 12 sales, 25 USDC |
+| 0:15 | Monid prices for beans, rice, chicken, salad. Ledger unchanged |
+| 1:00 | Sale locked. Score 78, 13 sales, 6 customers |
+| 1:30 | Advance slider and 5% fee |
+| 1:45 | Confirm 25 USDC |
+| 2:00 | Advance active on the desk |
 
-| Beat | On screen | VO |
-|---|---|---|
-| Title | Brand card | — |
-| Desk | Landing | Every sale builds your credit |
-| Shop | How's my shop? | Ask once → credit screen |
-| Score | Score + Need list | From the credit engine |
-| Sale | Record a sale | Two bags of rice |
-| Verify | Invoice | AI writes · code verifies |
-| Paid | Mark paid | Counts toward credit |
-| Sim | Simulate advance | Working-capital advance |
-| Slider | Drag | Zero extra model calls |
-| Request | Request N USDC | Slider amount |
-| Audit | Prepare | Digit audit |
-| Cheat | Try to cheat | Rules fail closed |
-| End | Links | — |
-
-## Files
-
-- Local: `demo/ojadesk-demo.mp4`
-- Rebuild: `npm run demo:build`
-- Release: https://github.com/emarc99/ojadesk/releases/tag/v0.1.0
-- Mirror: https://files.catbox.moe/3rfmd7.mp4
-
-## X draft
-
-ÒjàDesk — burn the chat, keep the credit desk.
-
-Ask "how's my shop?" → live OpenUI screens for sales, credit score, advance simulation.
-Slider updates from code. AI can't invent the digits.
-
-https://burnthechat.vercel.app
-https://github.com/emarc99/ojadesk
-
-@openuidev #BurnTheChat
+Upload `OjaDesk.mp4` to YouTube as Unlisted, or to Loom, for the form.
