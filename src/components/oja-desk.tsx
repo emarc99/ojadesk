@@ -139,16 +139,47 @@ function speechRecognition(): (new () => DeskRecognition) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
-function speakScreen() {
-  if (typeof window === "undefined" || !window.speechSynthesis) return;
+let speaking: HTMLAudioElement | null = null;
+
+/** Browsers block audio that starts after an await unless playback was unlocked by the click. */
+const SILENT_WAV =
+  "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAAB9AAACABAAZGF0YQAAAAA=";
+
+function speechPlayer(): HTMLAudioElement {
+  if (!speaking) speaking = new Audio();
+  return speaking;
+}
+
+function unlockSpeech() {
+  const player = speechPlayer();
+  player.src = SILENT_WAV;
+  void player.play().catch(() => {});
+}
+
+async function speakScreen() {
+  if (typeof window === "undefined") return;
   const title = document.querySelector(".oja-frame h1")?.textContent?.trim();
+  const price = document.querySelector(".oja-status")?.textContent?.trim();
   const lede = document.querySelector(".oja-lede")?.textContent?.trim();
-  const line = [title, lede].filter(Boolean).join(". ");
+  const line = [title, price, lede].filter(Boolean).join(". ");
   if (!line) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(line);
-  utterance.rate = 1.02;
-  window.speechSynthesis.speak(utterance);
+  window.speechSynthesis?.cancel();
+  try {
+    const res = await fetch("/api/speak", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: line }),
+    });
+    if (!res.ok) throw new Error("speech failed");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const player = speechPlayer();
+    player.src = url;
+    player.onended = () => URL.revokeObjectURL(url);
+    await player.play();
+  } catch {
+    // Do not fall back to the browser voice. On Windows that default is male.
+  }
 }
 
 function DeskSkeleton() {
@@ -495,6 +526,7 @@ export default function OjaDesk() {
                   setListening(false);
                   return;
                 }
+                unlockSpeech();
                 const Ctor = speechRecognition();
                 if (!Ctor) {
                   setVoiceNote("This browser has no speech recognition. Type the sentence instead.");
