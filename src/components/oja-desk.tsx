@@ -116,7 +116,12 @@ const TRADER_LABEL: Record<string, string> = {
 };
 
 type SpeechResultEvent = {
+  resultIndex: number;
   results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+};
+
+type SpeechErrorEvent = {
+  error?: string;
 };
 
 type DeskRecognition = {
@@ -124,11 +129,14 @@ type DeskRecognition = {
   interimResults: boolean;
   continuous: boolean;
   onresult: ((event: SpeechResultEvent) => void) | null;
-  onerror: (() => void) | null;
+  onerror: ((event: SpeechErrorEvent) => void) | null;
   onend: (() => void) | null;
   start: () => void;
   stop: () => void;
 };
+
+const LISTEN_MS = 15000;
+const SILENCE_MS = 2200;
 
 function speechRecognition(): (new () => DeskRecognition) | null {
   if (typeof window === "undefined") return null;
@@ -213,6 +221,7 @@ export default function OjaDesk() {
   const [listening, setListening] = useState(false);
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   const recognitionRef = useRef<DeskRecognition | null>(null);
+  const listenStopRef = useRef<((mode: "cancel" | "submit") => void) | null>(null);
   const [screen, setScreen] = useState<"sale" | "desk" | "sim" | "confirm" | "cheat" | "market">("desk");
   const [visit, setVisit] = useState(0);
 
@@ -522,8 +531,7 @@ export default function OjaDesk() {
               disabled={isStreaming}
               onClick={() => {
                 if (listening) {
-                  recognitionRef.current?.stop();
-                  setListening(false);
+                  listenStopRef.current?.("submit");
                   return;
                 }
                 unlockSpeech();
@@ -532,28 +540,104 @@ export default function OjaDesk() {
                   setVoiceNote("This browser has no speech recognition. Type the sentence instead.");
                   return;
                 }
-                const rec = new Ctor();
-                rec.lang = "en-US";
-                rec.interimResults = true;
-                rec.continuous = false;
-                rec.onresult = (event) => {
-                  const last = event.results[event.results.length - 1];
-                  const text = last?.[0]?.transcript?.trim() ?? "";
-                  if (!text) return;
-                  setPrompt(text);
-                  if (last?.isFinal) {
-                    setListening(false);
+
+                let stopped = false;
+                let finalText = "";
+                let silenceTimer: number | null = null;
+                let maxTimer: number | null = null;
+                const startedAt = Date.now();
+
+                const clearTimers = () => {
+                  if (silenceTimer !== null) window.clearTimeout(silenceTimer);
+                  if (maxTimer !== null) window.clearTimeout(maxTimer);
+                  silenceTimer = null;
+                  maxTimer = null;
+                };
+
+                const finish = (mode: "cancel" | "submit") => {
+                  if (stopped) return;
+                  stopped = true;
+                  clearTimers();
+                  listenStopRef.current = null;
+                  try {
+                    recognitionRef.current?.stop();
+                  } catch {
+                    /* already stopped */
+                  }
+                  recognitionRef.current = null;
+                  setListening(false);
+                  const text = finalText.trim();
+                  if (mode === "submit" && text) {
+                    setVoiceNote(null);
                     void runPrompt(text, undefined, undefined, true);
+                    return;
+                  }
+                  if (mode === "submit") {
+                    setVoiceNote("Couldn't hear that. Try again, or type it.");
                   }
                 };
-                rec.onerror = () => {
-                  setListening(false);
-                  setVoiceNote("Couldn't hear that. Try again, or type it.");
+
+                const armSilence = () => {
+                  if (silenceTimer !== null) window.clearTimeout(silenceTimer);
+                  silenceTimer = window.setTimeout(() => finish("submit"), SILENCE_MS);
                 };
-                rec.onend = () => setListening(false);
+
+                const attach = (rec: DeskRecognition) => {
+                  rec.lang = "en-US";
+                  rec.interimResults = true;
+                  rec.continuous = true;
+                  rec.onresult = (event) => {
+                    let interim = "";
+                    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+                      const piece = event.results[i]?.[0]?.transcript?.trim() ?? "";
+                      if (!piece) continue;
+                      if (event.results[i].isFinal) finalText = `${finalText} ${piece}`.trim();
+                      else interim = `${interim} ${piece}`.trim();
+                    }
+                    const shown = `${finalText} ${interim}`.trim();
+                    if (shown) setPrompt(shown);
+                    if (finalText || interim) armSilence();
+                  };
+                  rec.onerror = (event) => {
+                    if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+                      stopped = true;
+                      clearTimers();
+                      listenStopRef.current = null;
+                      recognitionRef.current = null;
+                      setListening(false);
+                      setVoiceNote("Microphone permission is blocked. Allow the mic, or type the sentence.");
+                      return;
+                    }
+                    // Chrome ends a quiet stretch with no-speech. onend restarts until the listen window closes.
+                  };
+                  rec.onend = () => {
+                    if (stopped) return;
+                    if (Date.now() - startedAt >= LISTEN_MS) {
+                      finish("submit");
+                      return;
+                    }
+                    try {
+                      rec.start();
+                    } catch {
+                      const next = new Ctor();
+                      attach(next);
+                      recognitionRef.current = next;
+                      try {
+                        next.start();
+                      } catch {
+                        finish(finalText.trim() ? "submit" : "cancel");
+                      }
+                    }
+                  };
+                };
+
+                const rec = new Ctor();
+                attach(rec);
                 recognitionRef.current = rec;
+                listenStopRef.current = finish;
                 setVoiceNote(null);
                 setListening(true);
+                maxTimer = window.setTimeout(() => finish("submit"), LISTEN_MS);
                 rec.start();
               }}
             >
@@ -568,7 +652,7 @@ export default function OjaDesk() {
             </button>
           </form>
           <div className="oja-composer-foot">
-            <p>{voiceNote ?? (listening ? "Listening. Say a sale or an amount." : composer.hint)}</p>
+            <p>{voiceNote ?? (listening ? "Listening. Say the full sentence, then pause." : composer.hint)}</p>
             {screen === "cheat" ? null : (
               <button
                 type="button"
