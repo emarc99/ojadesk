@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ÒjàDesk — B Neo Market</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0f1221;
+    --panel: #171b31;
+    --ink: #f4f1ff;
+    --mute: #9aa0c3;
+    --hot: #ff4d6d;
+    --gold: #ffd166;
+    --line: rgba(244,241,255,.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,77,109,.28), transparent 55%),
+      radial-gradient(700px 420px at 0% 100%, rgba(255,209,102,.12), transparent 50%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+  .frame {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 32px;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    gap: 22px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .brand {
+    font-family: "Syne", sans-serif;
+    font-weight: 800;
+    font-size: 42px;
+    letter-spacing: -0.04em;
+  }
+  .brand small {
+    display: block;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--mute);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .path {
+    display: flex;
+    gap: 8px;
+  }
+  .path span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    color: var(--mute);
+    border-radius: 999px;
+  }
+  .path span.on {
+    color: var(--bg);
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+  .billboard {
+    border-radius: 28px;
+    padding: 36px 40px;
+    background:
+      linear-gradient(135deg, rgba(255,77,109,.95), rgba(255,77,109,.55) 40%, transparent 70%),
+      linear-gradient(160deg, #24183a, #12152a 60%);
+    border: 1px solid rgba(255,255,255,.08);
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr;
+    gap: 24px;
+    align-items: end;
+    min-height: 280px;
+    position: relative;
+    overflow: hidden;
+  }
+  .billboard::after {
+    content: "25";
+    position: absolute;
+    right: -20px;
+    bottom: -48px;
+    font-family: "Syne", sans-serif;
+    font-weight: 800;
+    font-size: 280px;
+    line-height: 0.8;
+    color: rgba(255,255,255,.06);
+    pointer-events: none;
+  }
+  .billboard h1 {
+    font-family: "Syne", sans-serif;
+    font-weight: 800;
+    font-size: 56px;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+    max-width: 12ch;
+  }
+  .billboard p {
+    margin-top: 14px;
+    color: rgba(255,255,255,.82);
+    font-size: 16px;
+    max-width: 38ch;
+    line-height: 1.45;
+  }
+  .cta {
+    justify-self: end;
+    align-self: end;
+    background: var(--gold);
+    color: #1a1200;
+    border: 0;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 16px 22px;
+    border-radius: 14px;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .tile {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px;
+  }
+  .tile h3 {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: 14px;
+  }
+  .big {
+    font-family: "Syne", sans-serif;
+    font-weight: 800;
+    font-size: 64px;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .big span { font-size: 20px; color: var(--mute); font-weight: 700; }
+  .meter {
+    margin-top: 16px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+    overflow: hidden;
+  }
+  .meter i { display: block; width: 73%; height: 100%; background: linear-gradient(90deg, var(--hot), var(--gold)); }
+  .list { list-style: none; display: grid; gap: 12px; }
+  .list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .list li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .ok { color: var(--gold); font-weight: 700; }
+  .kpis { display: grid; gap: 14px; }
+  .kpis div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .kpis strong { font-size: 28px; letter-spacing: -0.03em; }
+  .kpis span { color: var(--mute); font-size: 13px; }
+  footer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: rgba(23,27,49,.8);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 10px;
+    backdrop-filter: blur(8px);
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 10px 14px;
+    font: 600 13px/1 "Space Grotesk", sans-serif;
+  }
+  .chip.next { background: var(--hot); border-color: var(--hot); }
+  .ask {
+    flex: 1;
+    display: flex;
+    background: rgba(0,0,0,.25);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ask input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    padding: 12px 14px;
+    outline: none;
+    font: 500 14px/1.2 "Space Grotesk", sans-serif;
+  }
+  .ask button {
+    border: 0;
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 700;
+    padding: 0 18px;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="top">
+      <div class="brand">ÒjàDesk<small>Mama Bisi · Lagos</small></div>
+      <div class="path">
+        <span class="on">Shop</span><span>Sale</span><span>Advance</span><span>Send</span>
+      </div>
+    </div>
+    <section class="billboard">
+      <div>
+        <h1>Your stall can draw 25 USDC.</h1>
+        <p>Twelve sales. Five customers. The record is clean enough for a first advance.</p>
+      </div>
+      <button class="cta">Simulate advance →</button>
+    </section>
+    <section class="grid">
+      <article class="tile">
+        <h3>Credit score</h3>
+        <div class="big">73<span>/100</span></div>
+        <div class="meter"><i></i></div>
+      </article>
+      <article class="tile">
+        <h3>Before an advance</h3>
+        <ul class="list">
+          <li>Sales on record <span class="ok">5/5</span></li>
+          <li>Unique customers <span class="ok">3/3</span></li>
+          <li>Linked wallets <span class="ok">None</span></li>
+          <li>Open advance <span class="ok">Clear</span></li>
+        </ul>
+      </article>
+      <article class="tile">
+        <h3>Shop pulse</h3>
+        <div class="kpis">
+          <div><span>Sales</span><strong>12</strong></div>
+          <div><span>Customers</span><strong>5</strong></div>
+          <div><span>Volume</span><strong>98.8</strong></div>
+          <div><span>Cap</span><strong>25</strong></div>
+        </div>
+      </article>
+    </section>
+    <footer>
+      <button class="chip">How's my shop?</button>
+      <button class="chip">Record a sale</button>
+      <button class="chip next">Next · Simulate</button>
+      <form class="ask"><input placeholder="Ask the desk…" /><button type="button">Ask</button></form>
+    </footer>
+  </div>
+</body>
+</html>

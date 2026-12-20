@@ -13,15 +13,18 @@ export const SHOP_STORAGE_KEY = "ojadesk.shop.v1";
 export type ShopSession = {
   traderId: string;
   demoMode: boolean;
+  /** 2 = live Gemini is the default. Older saves had demo mode stuck on. */
+  sessionVersion?: number;
   extraSales: SaleReceipt[];
   lastInvoice: ReturnType<typeof buildInvoice> | null;
   lastAdvanceAmount: number;
 };
 
-export function defaultSession(demoMode = true): ShopSession {
+export function defaultSession(demoMode = false): ShopSession {
   return {
     traderId: DEMO_TRADER_ID,
     demoMode,
+    sessionVersion: 2,
     extraSales: [],
     lastInvoice: null,
     lastAdvanceAmount: 25,
@@ -29,18 +32,21 @@ export function defaultSession(demoMode = true): ShopSession {
 }
 
 export function loadSession(): ShopSession {
-  if (typeof window === "undefined") return defaultSession(true);
+  if (typeof window === "undefined") return defaultSession(false);
   try {
     const raw = window.localStorage.getItem(SHOP_STORAGE_KEY);
-    if (!raw) return defaultSession(true);
+    if (!raw) return defaultSession(false);
     const parsed = JSON.parse(raw) as Partial<ShopSession>;
+    const legacy = parsed.sessionVersion !== 2;
     return {
-      ...defaultSession(parsed.demoMode ?? true),
+      ...defaultSession(false),
       ...parsed,
+      demoMode: legacy ? false : Boolean(parsed.demoMode),
+      sessionVersion: 2,
       extraSales: parsed.extraSales ?? [],
     };
   } catch {
-    return defaultSession(true);
+    return defaultSession(false);
   }
 }
 

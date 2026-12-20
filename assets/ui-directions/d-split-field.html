@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ÒjàDesk — D Split Field</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0b1210;
+    --mute: #5b6a64;
+    --line: #e6ece9;
+    --teal: #0f766e;
+    --teal-deep: #115e59;
+    --sand: #f3f7f5;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Manrope", system-ui, sans-serif;
+    color: var(--ink);
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+  }
+  .field {
+    position: relative;
+    background:
+      linear-gradient(165deg, rgba(15,118,110,.88), rgba(11,18,16,.72) 55%, rgba(11,18,16,.9)),
+      radial-gradient(circle at 30% 20%, #2dd4bf, transparent 45%),
+      radial-gradient(circle at 80% 80%, #134e4a, #0b1210 60%);
+    color: #ecfdf8;
+    padding: 40px 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .field::before {
+    content: "";
+    position: absolute;
+    inset: 18% -10% -20% 20%;
+    background:
+      repeating-linear-gradient(
+        -18deg,
+        transparent 0 14px,
+        rgba(255,255,255,.045) 14px 15px
+      );
+    transform: rotate(6deg);
+    pointer-events: none;
+  }
+  .field .brand {
+    position: relative;
+    font-weight: 800;
+    font-size: 48px;
+    letter-spacing: -0.05em;
+    line-height: 0.95;
+  }
+  .field .brand small {
+    display: block;
+    margin-top: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .field .quote {
+    position: relative;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+    max-width: 11ch;
+  }
+  .field .quote span {
+    display: block;
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.5;
+    max-width: 28ch;
+    opacity: 0.8;
+  }
+  .panel {
+    background: #fff;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 36px 44px 28px;
+  }
+  .steps {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 34px;
+  }
+  .steps i {
+    flex: 1;
+    height: 4px;
+    background: var(--line);
+    border-radius: 99px;
+  }
+  .steps i.on { background: var(--teal); }
+  .panel h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: 10px;
+  }
+  .panel .shop {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-bottom: 6px;
+  }
+  .panel .sub {
+    color: var(--mute);
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+  .cap {
+    background: var(--sand);
+    border-radius: 20px;
+    padding: 22px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+  }
+  .cap .lbl { font-size: 13px; color: var(--mute); font-weight: 600; margin-bottom: 6px; }
+  .cap .amt { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; }
+  .cap button {
+    background: var(--teal);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 14px 18px;
+    font: 700 14px/1 Manrope, sans-serif;
+    cursor: pointer;
+  }
+  .cap button:hover { background: var(--teal-deep); }
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .cell {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+  }
+  .cell span { display: block; font-size: 12px; color: var(--mute); font-weight: 600; margin-bottom: 8px; }
+  .cell strong { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+  .needs { list-style: none; display: grid; gap: 10px; }
+  .needs li {
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #ccfbf1; color: var(--teal-deep);
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 800;
+  }
+  .needs em { font-style: normal; color: var(--teal); font-weight: 700; font-size: 12px; }
+  .dock {
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 10px 12px;
+    font: 600 12px/1 Manrope, sans-serif;
+  }
+  .chip.next { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .ask {
+    flex: 1;
+    display: flex;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ask input {
+    flex: 1;
+    border: 0;
+    padding: 12px 14px;
+    outline: none;
+    font: 500 13px/1.2 Manrope, sans-serif;
+  }
+  .ask button {
+    border: 0;
+    background: var(--sand);
+    font-weight: 700;
+    padding: 0 14px;
+    color: var(--ink);
+  }
+</style>
+</head>
+<body>
+  <aside class="field">
+    <div class="brand">ÒjàDesk<small>Merchant credit desk</small></div>
+    <p class="quote">Every sale writes the next advance.<span>Built for stalls that already move goods — not for pitch decks.</span></p>
+  </aside>
+  <main class="panel">
+    <div>
+      <div class="steps" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+      <h2>Your shop</h2>
+      <div class="shop">Mama Bisi Provisions</div>
+      <p class="sub">12 sales · 5 customers · score 73</p>
+      <div class="cap">
+        <div>
+          <div class="lbl">You can draw</div>
+          <div class="amt">25 USDC</div>
+        </div>
+        <button type="button">Simulate advance</button>
+      </div>
+      <div class="row">
+        <div class="cell"><span>Sales</span><strong>12</strong></div>
+        <div class="cell"><span>Volume</span><strong>98.8</strong></div>
+      </div>
+      <ul class="needs">
+        <li><span class="dot">✓</span> Sales on record <em>5/5</em></li>
+        <li><span class="dot">✓</span> Unique customers <em>3/3</em></li>
+        <li><span class="dot">✓</span> No linked wallets <em>Clean</em></li>
+        <li><span class="dot">✓</span> No open advance <em>Ready</em></li>
+      </ul>
+    </div>
+    <div class="dock">
+      <button class="chip">Shop</button>
+      <button class="chip">Sale</button>
+      <button class="chip next">Advance</button>
+      <form class="ask"><input placeholder="Ask the desk…" /><button type="button">Ask</button></form>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>ÒjàDesk — C Ledger Print</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600;6..72,700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #efe6d6;
+    --ink: #1c1914;
+    --rule: #1c1914;
+    --red: #b42318;
+    --blue: #1d4e89;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #d9d0be;
+    color: var(--ink);
+    font-family: "Newsreader", Georgia, serif;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  .sheet {
+    width: min(1080px, 100%);
+    background: var(--paper);
+    border: 1px solid #b7ad97;
+    box-shadow: 0 30px 60px rgba(28,25,20,.18);
+    padding: 34px 42px 28px;
+    background-image: linear-gradient(rgba(28,25,20,.03) 1px, transparent 1px);
+    background-size: 100% 28px;
+  }
+  .mast {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: end;
+    border-bottom: 4px double var(--rule);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .mast .left { font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .mast h1 {
+    text-align: center;
+    font-size: 54px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.9;
+  }
+  .mast .right { text-align: right; font-family: "IBM Plex Mono", monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .deck {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 28px;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 20px;
+    margin-bottom: 18px;
+  }
+  .deck h2 {
+    font-size: 40px;
+    line-height: 1.05;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    max-width: 16ch;
+  }
+  .deck .meta {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    border-left: 2px solid var(--rule);
+    padding-left: 14px;
+  }
+  .deck .meta b { color: var(--red); }
+  .cols {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    gap: 22px;
+    margin-bottom: 22px;
+  }
+  .cols h3 {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .score {
+    font-size: 88px;
+    font-weight: 700;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+  }
+  .score small { font-size: 18px; font-weight: 600; color: #5c564c; }
+  .note {
+    margin-top: 12px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #3f3a32;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+  }
+  td { padding: 7px 0; border-bottom: 1px dotted rgba(28,25,20,.35); }
+  td:last-child { text-align: right; color: var(--blue); font-weight: 600; }
+  .figures {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+  }
+  .figures div {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(28,25,20,.2);
+  }
+  .figures .hi {
+    margin-top: 10px;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 10px;
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-top: 4px double var(--rule);
+    padding-top: 16px;
+  }
+  .actions button {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: transparent;
+    border: 1px solid var(--rule);
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+  .actions button.primary {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  .ask {
+    flex: 1;
+    display: flex;
+    border: 1px solid var(--rule);
+  }
+  .ask input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 10px 12px;
+    font: 400 14px/1.2 "Newsreader", serif;
+    outline: none;
+  }
+  .ask button {
+    border: 0;
+    border-left: 1px solid var(--rule);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <header class="mast">
+      <div class="left">Vol. 01 · Desk copy</div>
+      <h1>ÒjàDesk</h1>
+      <div class="right">14 Dec 2026</div>
+    </header>
+    <section class="deck">
+      <h2>Mama Bisi Provisions stands ready for a twenty-five dollar advance.</h2>
+      <div class="meta">
+        Trader ID <b>strong</b><br />
+        Mode golden / demo<br />
+        Steps Shop → Sale → Advance → Send<br />
+        Status <b>ELIGIBLE</b>
+      </div>
+    </section>
+    <section class="cols">
+      <div>
+        <h3>Credit standing</h3>
+        <div class="score">73<small>/100</small></div>
+        <p class="note">Ready to draw. Ladder step after one completed advance caps at 25 USDC or 30% of volume, whichever is lower.</p>
+      </div>
+      <div>
+        <h3>Requirements</h3>
+        <table>
+          <tr><td>Sales on record</td><td>5/5</td></tr>
+          <tr><td>Unique customers</td><td>3/3</td></tr>
+          <tr><td>Linked wallets</td><td>None</td></tr>
+          <tr><td>Open advance</td><td>Clear</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Figures</h3>
+        <div class="figures">
+          <div><span>Sales</span><span>12</span></div>
+          <div><span>Customers</span><span>5</span></div>
+          <div><span>Volume</span><span>98.8 USDC</span></div>
+          <div class="hi"><span>Draw now</span><span>25 USDC</span></div>
+        </div>
+      </div>
+    </section>
+    <div class="actions">
+      <button>Shop check</button>
+      <button>Record sale</button>
+      <button class="primary">Simulate advance</button>
+      <form class="ask"><input placeholder="Dictate a sale or amount…" /><button type="button">Ask</button></form>
+    </div>
+  </div>
+</body>
+</html>

@@ -15,7 +15,7 @@ const workDir = path.join(demoDir, "build");
 const voDir = path.join(workDir, "vo");
 fs.mkdirSync(voDir, { recursive: true });
 
-const url = process.env.DEMO_URL || "https://burnthechat.vercel.app";
+const url = process.env.DEMO_URL || "http://localhost:3010";
 const FFMPEG =
   process.env.FFMPEG ||
   path.join(
@@ -25,83 +25,16 @@ const FFMPEG =
 const FFPROBE = String(FFMPEG).replace(/ffmpeg(\.exe)?$/i, "ffprobe$1");
 
 const BEATS = [
-  {
-    id: "01",
-    say: "Oh-jah Desk. Every sale builds your credit.",
-    lower: "Every sale builds your credit",
-    act: "idle",
-    pad: 400,
-  },
-  {
-    id: "02",
-    say: "Ask once. Get the credit screen — not a wall of text.",
-    lower: "Ask once → credit screen",
-    act: "shop",
-    pad: 900,
-  },
-  {
-    id: "03",
-    say: "Score, need list, and caps — computed by the credit engine.",
-    lower: "Score + Need list · from code",
-    act: "idle",
-    pad: 500,
-  },
-  {
-    id: "04",
-    say: "Record a sale in plain language. Two bags of rice.",
-    lower: "Record a sale",
-    act: "sale",
-    pad: 1100,
-  },
-  {
-    id: "05",
-    say: "A-I writes the invoice. Code re-checks every amount.",
-    lower: "AI writes · code verifies",
-    act: "idle",
-    pad: 400,
-  },
-  {
-    id: "06",
-    say: "Mark paid. It counts toward credit.",
-    lower: "Mark paid → credit updates",
-    act: "paid",
-    pad: 1200,
-  },
-  {
-    id: "07",
-    say: "Simulate a working-capital advance.",
-    lower: "Simulate advance",
-    act: "sim",
-    pad: 900,
-  },
-  {
-    id: "08",
-    say: "Drag the slider. Meters update with zero extra model calls.",
-    lower: "Slider · zero extra model calls",
-    act: "slider",
-    pad: 400,
-  },
-  {
-    id: "09",
-    say: "Request the amount on the slider.",
-    lower: "Request slider amount",
-    act: "request",
-    pad: 1100,
-  },
-  {
-    id: "10",
-    say: "Lender note. Every digit checked by code.",
-    lower: "Digit audit · code-checked",
-    act: "prepare",
-    pad: 700,
-  },
-  {
-    id: "11",
-    say: "Tap cheat. Watch the rules fail closed.",
-    lower: "Try to cheat → blocked",
-    act: "cheat",
-    pad: 1100,
-  },
+  { id: "01", say: "How's my shop?", act: "shop", pad: 600 },
+  { id: "02", say: "Seventy-three. Eligible. You can draw twenty-five.", act: "idle", pad: 450 },
+  { id: "03", say: "Two bags of rice. Forty-eight thousand each.", act: "sale", pad: 800 },
+  { id: "04", say: "That's the invoice. The total was checked.", act: "idle", pad: 350 },
+  { id: "05", say: "Mark it paid.", act: "paid", pad: 800 },
+  { id: "06", say: "What if I take less?", act: "sim", pad: 650 },
+  { id: "07", say: "The fee moves with the amount.", act: "slider", pad: 450 },
+  { id: "08", say: "Send twelve.", act: "request", pad: 750 },
+  { id: "09", say: "The digits match. Prepare it.", act: "prepare", pad: 550 },
+  { id: "10", say: "Nothing was sent until that click.", act: "idle", pad: 500 },
 ];
 
 function run(cmd, args) {
@@ -143,9 +76,9 @@ async function synthEdge(textFile, outMp3) {
     "-m",
     "edge_tts",
     "--voice",
-    process.env.DEMO_VOICE || "en-US-AriaNeural",
-    "--rate",
-    "+2%",
+    process.env.DEMO_VOICE || "en-US-AndrewNeural",
+    "--rate=-8%",
+    "--pitch=-2Hz",
     "--file",
     textFile,
     "--write-media",
@@ -213,6 +146,8 @@ async function makeVoClip(beat) {
       "-y",
       "-i",
       mp3,
+      "-af",
+      "highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11",
       "-ar",
       "44100",
       "-ac",
@@ -263,34 +198,49 @@ for (const beat of BEATS) {
   durations.push(duration);
   console.log(`  ${beat.id} ${duration.toFixed(2)}s`);
 }
+const gap = path.join(voDir, "gap.mp3");
+await run(FFMPEG, [
+  "-y",
+  "-f",
+  "lavfi",
+  "-i",
+  "anullsrc=r=44100:cl=stereo",
+  "-t",
+  "0.32",
+  "-c:a",
+  "libmp3lame",
+  "-b:a",
+  "192k",
+  gap,
+]);
 const listFile = path.join(voDir, "concat.txt");
-fs.writeFileSync(
-  listFile,
-  BEATS.map((b) => `file '${path.join(voDir, `${b.id}.mp3`).replace(/\\/g, "/")}'`).join("\n") +
-    "\n",
-);
-const voAll = path.join(workDir, "vo-all.mp3");
-await run(FFMPEG, ["-y", "-f", "concat", "-safe", "0", "-i", listFile, "-c", "copy", voAll]);
-
-console.log("2/4 Title + end cards…");
-const browserCards = await chromium.launch({ headless: true });
-const pageCards = await browserCards.newPage({ viewport: { width: 1280, height: 720 } });
-const cardsHtml = path.join(root, "scripts/demo-cards.html");
-for (const card of ["title", "end"]) {
-  await pageCards.goto(`file://${cardsHtml.replace(/\\/g, "/")}?card=${card}`, {
-    waitUntil: "networkidle",
-  });
-  await pageCards.waitForTimeout(600);
-  await pageCards.screenshot({
-    path: path.join(workDir, `${card}.png`),
-    type: "png",
-  });
+const voLines = [];
+for (const b of BEATS) {
+  voLines.push(`file '${path.join(voDir, `${b.id}.mp3`).replace(/\\/g, "/")}'`);
+  voLines.push(`file '${gap.replace(/\\/g, "/")}'`);
 }
-await browserCards.close();
-await stillToVideo(path.join(workDir, "title.png"), path.join(workDir, "title.mp4"), 3.2);
-await stillToVideo(path.join(workDir, "end.png"), path.join(workDir, "end.mp4"), 4.0);
+fs.writeFileSync(listFile, voLines.join("\n") + "\n");
+const voAll = path.join(workDir, "vo-all.mp3");
+await run(FFMPEG, [
+  "-y",
+  "-f",
+  "concat",
+  "-safe",
+  "0",
+  "-i",
+  listFile,
+  "-c:a",
+  "libmp3lame",
+  "-b:a",
+  "192k",
+  "-ar",
+  "44100",
+  "-ac",
+  "2",
+  voAll,
+]);
 
-console.log("3/4 Product walkthrough…");
+console.log("2/3 Product…");
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
@@ -298,58 +248,49 @@ const context = await browser.newContext({
   recordVideo: { dir: workDir, size: { width: 1280, height: 720 } },
 });
 const page = await context.newPage();
+const recStart = Date.now();
+let leadMs = 0;
 
 async function wait(ms) {
   await page.waitForTimeout(ms);
 }
 
-async function injectLowerThird() {
+async function quietChrome() {
   await page.addStyleTag({
     content: `
-      #oja-lt {
-        position: fixed; left: 40px; bottom: 36px; z-index: 99999;
-        display: flex; align-items: stretch; max-width: 720px;
-        pointer-events: none; opacity: 0; transform: translateY(8px);
-        transition: opacity 220ms ease, transform 220ms ease;
-      }
-      #oja-lt.is-on { opacity: 1; transform: translateY(0); }
-      #oja-lt .bar {
-        width: 4px; background: #e07a6a; border-radius: 2px; margin-right: 14px;
-      }
-      #oja-lt .copy {
-        background: rgba(247, 242, 236, 0.92);
-        border: 1px solid #d9cfc4;
-        border-radius: 8px;
-        padding: 10px 14px;
-        font: 500 15px/1.3 Outfit, system-ui, sans-serif;
-        color: #2a2622;
-        letter-spacing: 0.01em;
-        backdrop-filter: blur(8px);
-      }
+      .oja-dock, .oja-guide, .oja-menu, .oja-steps { display: none !important; }
+      .oja-app { padding-top: 18px; }
+      button[aria-label="Open OpenUI Inspect"],
+      nextjs-portal { display: none !important; }
     `,
-  });
-  await page.evaluate(() => {
-    if (document.getElementById("oja-lt")) return;
-    const el = document.createElement("div");
-    el.id = "oja-lt";
-    el.innerHTML = `<div class="bar"></div><div class="copy"></div>`;
-    document.body.appendChild(el);
   });
 }
 
-async function lower(text) {
-  await page.evaluate((t) => {
-    const el = document.getElementById("oja-lt");
-    if (!el) return;
-    el.querySelector(".copy").textContent = t;
-    el.classList.add("is-on");
-  }, text);
+async function setSlider(value) {
+  const slider = page.locator('input[type="range"]').first();
+  await slider.evaluate((el, next) => {
+    const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value");
+    proto.set.call(el, String(next));
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }, value);
 }
 
 async function clickChip(label) {
-  const chip = page.getByRole("button", { name: label, exact: true }).first();
-  await chip.waitFor({ state: "visible", timeout: 15000 });
-  await chip.click();
+  await page.waitForFunction(
+    (name) =>
+      [...document.querySelectorAll("button")].some((b) =>
+        (b.getAttribute("aria-label") || b.textContent || "").includes(name),
+      ),
+    label,
+    { timeout: 15000 },
+  );
+  await page.evaluate((name) => {
+    const btn = [...document.querySelectorAll("button")].find((b) =>
+      (b.getAttribute("aria-label") || b.textContent || "").includes(name),
+    );
+    btn?.click();
+  }, label);
 }
 
 await page.goto(url, { waitUntil: "networkidle", timeout: 90000 });
@@ -361,74 +302,51 @@ await page.evaluate(() => {
   }
 });
 await page.reload({ waitUntil: "networkidle" });
-await injectLowerThird();
-await page.getByText("ÒjàDesk").first().waitFor({ timeout: 20000 });
-const trader = page.getByLabel("Trader profile");
-if (await trader.count()) await trader.selectOption("strong").catch(() => {});
-const demoToggle = page.getByRole("checkbox", { name: /demo/i });
-if ((await demoToggle.count()) && !(await demoToggle.isChecked())) await demoToggle.check();
-
-// Hide noisy chrome for a cleaner product shot
-await page.evaluate(() => {
-  document.querySelectorAll(".oja-select, .oja-toggle, .oja-mode").forEach((el) => {
-    el.style.opacity = "0.35";
-  });
-});
-
-await wait(900);
+await page.getByRole("heading", { level: 1 }).waitFor({ timeout: 20000 });
+await quietChrome();
+await wait(400);
+leadMs = Date.now() - recStart;
 
 for (let i = 0; i < BEATS.length; i++) {
   const beat = BEATS[i];
-  const hold = Math.ceil(durations[i] * 1000) + beat.pad;
-  await lower(beat.lower);
+  const hold = Math.ceil(durations[i] * 1000) + beat.pad + 320;
 
   switch (beat.act) {
     case "shop":
-      await clickChip("How's my shop?");
+      await page.getByRole("heading", { level: 1 }).waitFor({ timeout: 15000 });
       break;
     case "sale":
       await clickChip("Record a sale");
       break;
     case "paid": {
       const markPaid = page.getByRole("button", { name: "Mark paid" });
-      if (await markPaid.count()) await markPaid.click();
+      await markPaid.waitFor({ state: "visible", timeout: 12000 });
+      await markPaid.click();
       break;
     }
     case "sim":
       await clickChip("Simulate advance");
       break;
     case "slider": {
-      const slider = page.locator('input[type="range"]').first();
-      if (await slider.count()) {
-        await slider.evaluate((el) => {
-          const max = Number(el.max) || 25;
-          el.value = String(Math.max(1, Math.floor(max * 0.5)));
-          el.dispatchEvent(new Event("input", { bubbles: true }));
-          el.dispatchEvent(new Event("change", { bubbles: true }));
-        });
-        await wait(650);
-        await slider.evaluate((el) => {
-          el.value = String(el.max || 25);
-          el.dispatchEvent(new Event("input", { bubbles: true }));
-          el.dispatchEvent(new Event("change", { bubbles: true }));
-        });
+      await page.locator('input[type="range"]').first().waitFor({ state: "visible", timeout: 12000 });
+      for (const value of [20, 16, 12]) {
+        await setSlider(value);
+        await wait(380);
       }
       break;
     }
     case "request": {
-      const requestBtn = page.getByRole("button", { name: /Request \d+/i }).first();
-      if (await requestBtn.count()) await requestBtn.click();
-      else await clickChip("Confirm");
+      const requestBtn = page.getByRole("button", { name: "Request 12 USDC" });
+      await requestBtn.waitFor({ state: "visible", timeout: 8000 });
+      await requestBtn.click();
       break;
     }
     case "prepare": {
-      const prepare = page.getByRole("button", { name: /Prepare advance/i });
-      if (await prepare.count()) await prepare.click();
+      const prepare = page.getByRole("button", { name: "Prepare advance" });
+      await prepare.waitFor({ state: "visible", timeout: 12000 });
+      await prepare.click();
       break;
     }
-    case "cheat":
-      await clickChip("Try to cheat");
-      break;
     default:
       break;
   }
@@ -454,7 +372,7 @@ await run(FFMPEG, [
   "-i",
   voAll,
   "-filter_complex",
-  "[0:v]fps=30,scale=1280:720:flags=lanczos,format=yuv420p[v];[1:a]aformat=sample_rates=44100:channel_layouts=stereo,apad[a]",
+  `[0:v]fps=30,scale=1280:720:flags=lanczos,format=yuv420p[v];[1:a]aformat=sample_rates=44100:channel_layouts=stereo,adelay=${leadMs}|${leadMs},apad[a]`,
   "-map",
   "[v]",
   "-map",
@@ -475,36 +393,24 @@ await run(FFMPEG, [
   walkMp4,
 ]);
 
-console.log("4/4 Concat title + walk + end…");
-const concatList = path.join(workDir, "final.txt");
-fs.writeFileSync(
-  concatList,
-  [
-    `file '${path.join(workDir, "title.mp4").replace(/\\/g, "/")}'`,
-    `file '${walkMp4.replace(/\\/g, "/")}'`,
-    `file '${path.join(workDir, "end.mp4").replace(/\\/g, "/")}'`,
-  ].join("\n") + "\n",
-);
-
+console.log("3/3 Master…");
 const outMp4 = path.join(demoDir, "ojadesk-demo.mp4");
 await run(FFMPEG, [
   "-y",
-  "-f",
-  "concat",
-  "-safe",
-  "0",
   "-i",
-  concatList,
+  walkMp4,
   "-c:v",
   "libx264",
   "-preset",
   "slow",
   "-crf",
-  "18",
+  "17",
   "-r",
   "30",
   "-pix_fmt",
   "yuv420p",
+  "-af",
+  "loudnorm=I=-16:TP=-1.5:LRA=11",
   "-c:a",
   "aac",
   "-b:a",

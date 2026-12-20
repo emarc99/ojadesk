@@ -52,7 +52,13 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local assets / recordings
-/assets/
+# local assets / recordings (keep UI direction mockups)
+/assets/*
+!/assets/ui-directions/
+!/assets/ui-directions/**
 /demo/
 *.mp4
+
+# verify-ojadesk scratch
+.cursor/skills/verify-ojadesk/.profile/
+

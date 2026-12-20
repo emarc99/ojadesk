@@ -1,25 +1,26 @@
 import type { Metadata } from "next";
-import { Fraunces, IBM_Plex_Mono, Outfit } from "next/font/google";
+import { Fraunces, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
+  axes: ["SOFT", "WONK", "opsz"],
 });
 
-const outfit = Outfit({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  variable: "--font-outfit",
+  variable: "--font-jakarta",
 });
 
 const plex = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500"],
+  weight: ["400", "500", "600"],
   variable: "--font-plex",
 });
 
 export const metadata: Metadata = {
-  title: "ÒjàDesk — Generative credit console",
+  title: "ÒjàDesk — Generative credit desk",
   description:
     "Ask the desk. Get interactive credit screens — sales, score, advance simulation — not a text wall. Built with OpenUI for Burn the Chat.",
 };
@@ -31,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${fraunces.variable} ${outfit.variable} ${plex.variable}`}>
+      <body className={`${fraunces.variable} ${jakarta.variable} ${plex.variable}`}>
         {children}
       </body>
     </html>

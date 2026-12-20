@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ÒjàDesk — A Ink Counter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f4ef;
+    --ink: #12100e;
+    --mute: #6b635a;
+    --line: #12100e;
+    --accent: #e8ff47;
+    --panel: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "DM Sans", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(18,16,14,.08) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+  .frame {
+    max-width: 1120px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 28px 36px 22px;
+    gap: 28px;
+  }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--ink);
+    padding-bottom: 16px;
+  }
+  .brand {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 64px;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .brand span { display: block; font-size: 18px; font-family: "DM Sans", sans-serif; font-weight: 500; margin-top: 10px; letter-spacing: 0; color: var(--mute); }
+  .steps {
+    display: flex;
+    gap: 0;
+    border: 2px solid var(--ink);
+  }
+  .steps button {
+    font: 600 13px/1 "DM Sans", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 12px 18px;
+    background: transparent;
+    border: 0;
+    border-right: 2px solid var(--ink);
+    cursor: pointer;
+  }
+  .steps button:last-child { border-right: 0; }
+  .steps button.on { background: var(--ink); color: var(--accent); }
+  main {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 28px;
+    align-items: start;
+  }
+  .hero h1 {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 72px;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    max-width: 9ch;
+  }
+  .hero p.lead {
+    margin-top: 18px;
+    font-size: 18px;
+    max-width: 36ch;
+    color: var(--mute);
+    line-height: 1.45;
+  }
+  .draw {
+    margin-top: 28px;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    background: var(--accent);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    padding: 14px 22px;
+    font-weight: 700;
+    font-size: 28px;
+  }
+  .draw small { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .side {
+    border: 3px solid var(--ink);
+    background: var(--panel);
+    padding: 22px;
+  }
+  .side h2 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    margin-bottom: 16px;
+  }
+  .score {
+    font-family: "Instrument Serif", Georgia, serif;
+    font-size: 96px;
+    line-height: 0.85;
+  }
+  .score em { font-style: normal; font-size: 22px; color: var(--mute); }
+  .bar {
+    margin: 18px 0 22px;
+    height: 10px;
+    background: #e6e1d8;
+    border: 2px solid var(--ink);
+  }
+  .bar i { display: block; width: 73%; height: 100%; background: var(--ink); }
+  .needs { list-style: none; display: grid; gap: 10px; }
+  .needs li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: 15px;
+    border-top: 1px solid rgba(18,16,14,.15);
+    padding-top: 10px;
+  }
+  .needs li:first-child { border-top: 0; padding-top: 0; }
+  .tick {
+    width: 18px; height: 18px;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .stats {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 3px solid var(--ink);
+  }
+  .stats div {
+    padding: 18px 20px;
+    border-right: 3px solid var(--ink);
+  }
+  .stats div:last-child { border-right: 0; background: var(--accent); }
+  .stats dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 8px; }
+  .stats dd { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  footer {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    border-top: 3px solid var(--ink);
+    padding-top: 16px;
+  }
+  .chip {
+    border: 2px solid var(--ink);
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #fff;
+  }
+  .chip.next { background: var(--ink); color: #fff; }
+  .ask {
+    flex: 1;
+    display: flex;
+    border: 2px solid var(--ink);
+    background: #fff;
+  }
+  .ask input {
+    flex: 1;
+    border: 0;
+    padding: 12px 14px;
+    font: 500 14px/1.2 "DM Sans", sans-serif;
+    outline: none;
+    background: transparent;
+  }
+  .ask button {
+    border: 0;
+    border-left: 2px solid var(--ink);
+    padding: 0 18px;
+    font-weight: 700;
+    background: var(--ink);
+    color: var(--accent);
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <div class="brand">ÒjàDesk<span>Mama Bisi Provisions</span></div>
+      <nav class="steps" aria-label="Steps">
+        <button class="on">1 Shop</button>
+        <button>2 Sale</button>
+        <button>3 Advance</button>
+        <button>4 Send</button>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <h1>Credit that moves with every sale.</h1>
+        <p class="lead">12 sales from 5 customers. Record looks clean. You can draw working capital today.</p>
+        <div class="draw"><small>You can draw</small> 25 USDC</div>
+      </section>
+      <aside class="side">
+        <h2>Credit score</h2>
+        <div class="score">73<em>/100</em></div>
+        <div class="bar"><i></i></div>
+        <ul class="needs">
+          <li><span class="tick">✓</span> 5 of 5 sales on record</li>
+          <li><span class="tick">✓</span> 3 of 3 unique customers</li>
+          <li><span class="tick">✓</span> Clean customer set</li>
+          <li><span class="tick">✓</span> No open advance</li>
+        </ul>
+      </aside>
+      <dl class="stats">
+        <div><dt>Sales</dt><dd>12</dd></div>
+        <div><dt>Customers</dt><dd>5</dd></div>
+        <div><dt>Volume</dt><dd>98.8</dd></div>
+        <div><dt>Draw now</dt><dd>25</dd></div>
+      </dl>
+    </main>
+    <footer>
+      <button class="chip">How's my shop?</button>
+      <button class="chip">Record a sale</button>
+      <button class="chip next">Next · Simulate advance</button>
+      <form class="ask"><input value="" placeholder="Or type it — 2 bags of rice 48000…" /><button type="button">Ask</button></form>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,20 +1,26 @@
 :root {
-  --stone: #ede6e0;
-  --stone-2: #e4dbd2;
-  --panel: #f7f2ec;
-  --ink: #2a2622;
-  --mute: #5c534c;
-  --line: #d9cfc4;
-  --coral: #e07a6a;
-  --coral-deep: #c45d4e;
-  --olive: #3f4a3c;
-  --olive-soft: #5a6b56;
-  --ok: #3f4a3c;
-  --warn: #b54a3a;
-  --font-display: var(--font-fraunces), "Times New Roman", serif;
-  --font-body: var(--font-outfit), system-ui, sans-serif;
+  --ink: #0b1210;
+  --ink-soft: #24312c;
+  --mute: #5b6a64;
+  --line: #e6ece9;
+  --sand: #f3f7f5;
+  --paper: #ffffff;
+  --field: #0b1210;
+  --field-mid: #134e4a;
+  --acid: #e8ff47;
+  --acid-ink: #14240f;
+  --teal-deep: #0c4f4a;
+  --teal: #0f766e;
+  --warn: #a33b32;
+  --shadow: 0 1px 0 rgba(11, 18, 16, 0.04);
   --font-mono: var(--font-plex), ui-monospace, monospace;
-  --radius: 8px;
+  /* aliases used by older component rules */
+  --stone: var(--sand);
+  --coral: var(--acid-ink);
+  --coral-deep: var(--ink);
+  --olive: var(--field);
+  --olive-mid: var(--teal);
+  color-scheme: light;
 }
 
 *,
@@ -32,32 +38,14 @@ body {
 }
 
 body {
+  /* Next font variables live on body. Declaring these on :root makes them invalid. */
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-body: var(--font-jakarta), system-ui, sans-serif;
   font-family: var(--font-body);
   color: var(--ink);
-  background: var(--stone);
+  background: var(--paper);
   -webkit-font-smoothing: antialiased;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background:
-    radial-gradient(ellipse 70% 55% at 92% 8%, rgba(224, 122, 106, 0.28), transparent 58%),
-    radial-gradient(ellipse 55% 45% at 6% 88%, rgba(63, 74, 60, 0.14), transparent 55%),
-    radial-gradient(ellipse 40% 30% at 50% 40%, rgba(255, 252, 248, 0.55), transparent 70%),
-    linear-gradient(165deg, #f3ece6 0%, var(--stone) 45%, var(--stone-2) 100%);
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.045;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  font-feature-settings: "ss01" on, "cv11" on;
 }
 
 button,
@@ -72,144 +60,484 @@ button {
   cursor: pointer;
 }
 
+:focus-visible {
+  outline: 2px solid var(--acid);
+  outline-offset: 2px;
+}
+
+/* —— Split Field shell (D) + acid yellow (A) —— */
+
 .oja-app {
-  min-height: 100%;
+  min-height: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 1.75rem 1.15rem 1.5rem 1.55rem;
-  gap: 1.15rem;
+  grid-template-columns: minmax(260px, 0.92fr) minmax(0, 1.08fr);
 }
 
-.oja-top {
-  display: grid;
-  grid-template-columns: 1.55fr 0.95fr;
-  gap: 1.5rem;
-  align-items: end;
-  padding-bottom: 1.1rem;
-  border-bottom: 1px solid var(--line);
-  transform: translateX(-0.35rem);
-}
-
-.oja-brand {
-  font-family: var(--font-display);
-  font-size: clamp(2.8rem, 8vw, 4.2rem);
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
-  color: var(--olive);
-}
-
-.oja-tagline {
-  margin-top: 0.55rem;
-  color: var(--mute);
-  font-size: 1.02rem;
-  max-width: 32ch;
-  line-height: 1.35;
-}
-
-.oja-top-controls {
+.oja-field {
+  position: relative;
+  background:
+    linear-gradient(165deg, rgba(15, 118, 110, 0.82), rgba(11, 18, 16, 0.78) 52%, rgba(11, 18, 16, 0.94)),
+    radial-gradient(circle at 28% 18%, #2dd4bf, transparent 46%),
+    radial-gradient(circle at 82% 86%, #134e4a, #0b1210 62%);
+  color: #ecfdf8;
+  padding: 2.4rem 2.5rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  overflow: hidden;
+  min-height: 100dvh;
+}
+
+.oja-field::before {
+  content: "";
+  position: absolute;
+  inset: 16% -12% -24% 18%;
+  background: repeating-linear-gradient(
+    -18deg,
+    transparent 0 14px,
+    rgba(255, 255, 255, 0.045) 14px 15px
+  );
+  transform: rotate(6deg);
+  pointer-events: none;
+}
+
+.oja-field-brand,
+.oja-field-quote {
+  position: relative;
+  z-index: 1;
+}
+
+.oja-field-brand {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-variation-settings: "SOFT" 30, "WONK" 1, "opsz" 96;
+  font-size: clamp(2.6rem, 3.8vw, 3.6rem);
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+}
+
+.oja-field-brand small {
+  display: block;
+  margin-top: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.oja-field-quote {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings: "SOFT" 50, "opsz" 48;
+  font-size: clamp(1.7rem, 2.5vw, 2.35rem);
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  max-width: 13ch;
+}
+
+.oja-field-quote > span:not(.oja-field-accent) {
+  display: block;
+  margin-top: 0.85rem;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.5;
+  max-width: 30ch;
+  opacity: 0.78;
+}
+
+.oja-field-accent {
+  display: inline-block;
+  margin-top: 1.25rem;
+  background: var(--acid);
+  color: var(--acid-ink);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 8px;
+}
+
+.oja-work {
+  min-height: 100dvh;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  padding: 1.65rem 2rem 1.15rem;
+  gap: 0.85rem;
+  background: var(--paper);
+}
+
+.oja-work-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.oja-steps {
+  display: flex;
+  gap: 0.4rem;
+  flex: 1;
+  max-width: 16rem;
+  padding-top: 0.35rem;
+}
+
+.oja-step-bar {
+  flex: 1;
+  height: 4px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--line);
+  padding: 0;
+  cursor: pointer;
+}
+
+.oja-step-bar.is-active,
+.oja-step-bar.is-done {
+  background: var(--acid);
+}
+
+.oja-step-bar:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.oja-menu {
+  position: relative;
+}
+
+.oja-menu summary {
+  list-style: none;
+  display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.oja-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.oja-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.4rem);
+  z-index: 30;
+  width: 16.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(11, 18, 16, 0.08);
+}
+
+.oja-field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  font-size: 0.75rem;
+  color: var(--mute);
 }
 
 .oja-toggle {
-  display: inline-flex;
-  gap: 0.4rem;
+  display: flex;
   align-items: center;
-  font-size: 0.72rem;
-  color: var(--mute);
-  font-family: var(--font-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  gap: 0.4rem;
+  font-size: 0.86rem;
 }
 
-.oja-select,
-.oja-input {
+.oja-select {
+  width: 100%;
   border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: var(--radius);
-  padding: 0.55rem 0.75rem;
+  background: var(--sand);
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+}
+
+.oja-select:disabled {
+  opacity: 0.55;
 }
 
 .oja-mode {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.1em;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--panel);
-  background: var(--olive);
-  padding: 0.35rem 0.55rem;
-  border-radius: var(--radius);
+  background: var(--acid);
+  color: var(--acid-ink);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  width: fit-content;
 }
 
-.oja-main {
+.oja-gh {
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+
+.oja-guide {
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+
+.oja-canvas {
   min-height: 0;
   overflow: auto;
+  padding: 0.15rem 0 0.35rem;
+}
+
+.oja-stage-in {
+  animation: desk-enter 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes desk-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.oja-banner {
+  margin-bottom: 0.75rem;
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  background: var(--sand);
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--panel) 88%, white);
+}
+
+.oja-banner.is-ok {
+  background: color-mix(in srgb, var(--acid) 42%, var(--paper));
+  border-color: transparent;
+}
+
+.oja-banner.is-warn {
+  color: var(--warn);
+}
+
+.oja-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.oja-skel {
   border-radius: 14px;
-  position: relative;
+  background: linear-gradient(90deg, #e8efec, #fff, #e8efec);
+  background-size: 200% 100%;
+  animation: desk-shimmer 1.2s ease-in-out infinite;
 }
 
-.oja-main::before {
-  content: "";
-  position: absolute;
-  top: 1.1rem;
-  right: 1.1rem;
-  width: 120px;
-  height: 120px;
-  border-radius: 40% 60% 55% 45%;
-  background: color-mix(in srgb, var(--coral) 22%, transparent);
-  pointer-events: none;
-  z-index: 0;
+.oja-skel-title {
+  height: 2.2rem;
+  width: 16rem;
+}
+.oja-skel-line {
+  height: 1rem;
+  width: 24rem;
+  max-width: 90%;
+}
+.oja-skel-band,
+.oja-skel-split {
+  display: grid;
+  gap: 0.65rem;
+}
+.oja-skel-band {
+  grid-template-columns: repeat(4, 1fr);
+}
+.oja-skel-band .oja-skel {
+  height: 4.5rem;
+}
+.oja-skel-split {
+  grid-template-columns: 1.4fr 0.8fr;
+}
+.oja-skel-hero,
+.oja-skel-side {
+  height: 14rem;
 }
 
-.oja-main::after {
-  content: "";
-  position: absolute;
-  bottom: 1.4rem;
-  left: 1.2rem;
-  width: 90px;
-  height: 90px;
-  border-radius: 55% 45% 40% 60%;
-  background: color-mix(in srgb, var(--olive) 12%, transparent);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.oja-stage {
-  position: relative;
-  z-index: 1;
-  padding: 1.5rem 1.4rem 1.6rem;
-  min-height: 460px;
-}
-
-.oja-stage.is-streaming {
-  animation: atelier-breathe 2s ease-in-out infinite;
-}
-
-@keyframes atelier-breathe {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 0 transparent;
+@keyframes desk-shimmer {
+  from {
+    background-position: 100% 0;
   }
-  50% {
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--coral) 35%, transparent);
+  to {
+    background-position: -100% 0;
   }
 }
 
-.oja-loading {
+/* —— Composer: one sentence becomes the next screen —— */
+
+.oja-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.35rem;
+}
+
+.oja-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 3.35rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.95rem;
+  background: var(--sand);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.oja-composer:focus-within {
+  background: var(--paper);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acid) 70%, transparent);
+}
+
+.oja-composer-kicker {
+  flex: none;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.oja-composer .oja-input-ask {
+  flex: 1;
+  min-width: 8rem;
+  padding: 0.45rem 0.15rem;
+}
+
+.oja-composer-seeds {
+  display: flex;
+  gap: 0.3rem;
+  flex: none;
+}
+
+.oja-seed {
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.42rem 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.oja-seed.is-next {
+  background: var(--acid);
+  color: var(--acid-ink);
+}
+
+.oja-seed:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+}
+
+.oja-seed:disabled {
+  opacity: 0.4;
+}
+
+.oja-mic {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--teal-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  padding: 0.48rem 0.75rem;
+}
+
+.oja-mic.is-on {
+  background: #b42318;
+  color: white;
+  animation: accent-pulse 1.1s ease-in-out infinite;
+}
+
+.oja-mic:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+}
+
+.oja-mic.is-on:hover:not(:disabled) {
+  background: #8f1d14;
+  color: white;
+}
+
+.oja-live-model {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.oja-composer .oja-btn-ask {
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--acid);
+  padding: 0.62rem 0.95rem;
+}
+
+.oja-composer .oja-btn-ask:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+}
+
+.oja-composer-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 0.85rem;
   color: var(--mute);
-  padding: 4.5rem 1rem;
-  text-align: center;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-style: italic;
+  font-size: 0.78rem;
+}
+
+.oja-quiet {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.oja-quiet:hover:not(:disabled) {
+  color: var(--warn);
+}
+
+@media (max-width: 860px) {
+  .oja-composer {
+    flex-wrap: wrap;
+    border-radius: 22px;
+    padding: 0.55rem;
+  }
+  .oja-composer .oja-input-ask {
+    order: 3;
+    flex-basis: 100%;
+  }
 }
 
 .oja-chips {
@@ -220,358 +548,190 @@ button {
 
 .oja-chip {
   border: 1px solid var(--line);
-  background: transparent;
-  border-radius: var(--radius);
-  padding: 0.45rem 0.75rem;
-  font-size: 0.82rem;
-  color: var(--mute);
-  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 650;
 }
 
 .oja-chip:hover:not(:disabled) {
-  color: var(--ink);
-  border-color: var(--coral);
-  background: color-mix(in srgb, var(--coral) 8%, transparent);
+  background: var(--sand);
+  border-color: transparent;
+  color: var(--teal-deep);
+}
+
+.oja-chip.is-next {
+  color: var(--acid-ink);
+  background: var(--acid);
+  border-color: transparent;
+}
+
+.oja-chip.is-next:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+  animation: none;
 }
 
 .oja-chip:disabled {
   opacity: 0.4;
-  cursor: not-allowed;
 }
 
-.oja-bar {
+.oja-ask {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 0.5rem;
+  gap: 0;
+  align-items: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
-.oja-input {
+.oja-input-ask {
   width: 100%;
-  border-radius: 10px;
-  padding: 0.95rem 1.05rem;
+  border: 0;
+  background: transparent;
+  padding: 0.75rem 0.9rem;
   outline: none;
-  background: var(--panel);
 }
 
-.oja-input:focus {
-  border-color: var(--coral);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 18%, transparent);
+.oja-btn-ask {
+  border-radius: 0;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.75rem 1rem;
+  font-weight: 750;
+  border-left: 1px solid var(--line);
 }
 
-.oja-label {
+.oja-btn-ask:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+}
+
+.oja-btn-ask:disabled {
+  opacity: 0.35;
+}
+
+.oja-work.is-streaming .oja-steps {
+  box-shadow: inset 0 -2px 0 var(--acid);
+  padding-bottom: 0.35rem;
+}
+
+/* —— Generated screens —— */
+
+.oja-label,
+.oja-kicker {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mute);
-  font-weight: 500;
+}
+
+.oja-kicker {
+  color: var(--teal);
 }
 
 .oja-muted {
   color: var(--mute);
 }
-
-.oja-tight {
-  margin-top: 0.35rem;
+.oja-tiny {
+  font-size: 0.75rem;
 }
 
 .oja-desk {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.85rem 1.25rem;
+  align-items: end;
 }
 
-.oja-section h1 {
+.oja-desk > .oja-frame {
+  grid-column: 1;
+}
+.oja-desk > .oja-actions {
+  grid-column: 2;
+}
+.oja-desk > :not(.oja-frame):not(.oja-actions) {
+  grid-column: 1 / -1;
+}
+
+.oja-frame h1,
+.oja-score-num,
+.oja-note-body,
+.oja-cheat h2,
+.oja-invoice h2,
+.oja-kpi-value,
+.oja-advance h2,
+.oja-cheat-item strong,
+.oja-advance-num {
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 4.2vw, 2.6rem);
-  letter-spacing: -0.03em;
-  margin-top: 0.2rem;
+  font-weight: 560;
+  font-variation-settings: "SOFT" 40, "opsz" 72;
+  letter-spacing: -0.035em;
+}
+
+.oja-frame h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
   line-height: 1.05;
-  color: var(--olive);
-  font-weight: 600;
+  margin-top: 0.2rem;
 }
 
-.oja-card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 1.05rem 1.1rem;
-}
-
-.oja-score-row {
+.oja-lede {
   display: flex;
-  align-items: flex-end;
-  gap: 0.45rem;
-  margin-top: 0.15rem;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  align-items: center;
+  margin-top: 0.45rem;
+  color: var(--ink-soft);
+  max-width: 46rem;
+  line-height: 1.45;
 }
 
-.oja-score-num {
-  font-family: var(--font-display);
-  font-size: clamp(4.2rem, 13vw, 6rem);
-  font-weight: 650;
-  line-height: 0.85;
-  letter-spacing: -0.05em;
-  color: var(--olive);
-}
-
-.oja-score-bar {
-  margin-top: 0.75rem;
-  height: 4px;
+.oja-status {
+  display: inline-flex;
   border-radius: 999px;
-  background: var(--line);
-  overflow: hidden;
-}
-
-.oja-score-bar > div {
-  height: 100%;
-  background: linear-gradient(90deg, var(--olive), var(--coral));
-}
-
-.oja-kpi-row {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
-}
-
-@media (min-width: 720px) {
-  .oja-kpi-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.oja-kpi {
+  padding: 0.12rem 0.5rem;
+  font-size: 0.75rem;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 0.75rem 0.8rem;
-  background: color-mix(in srgb, var(--stone) 55%, white);
-}
-
-.oja-kpi-value {
-  font-size: 1.15rem;
-  font-weight: 650;
-  margin-top: 0.25rem;
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  color: var(--olive);
-}
-
-.oja-spark-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.3rem;
-  height: 100px;
-  margin-top: 0.7rem;
-}
-
-.oja-spark-col {
-  flex: 1;
-  height: 100%;
-  display: flex;
-  align-items: flex-end;
-}
-
-.oja-spark-bar {
-  width: 100%;
-  border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, var(--coral), color-mix(in srgb, var(--olive) 55%, var(--coral)));
-  min-height: 8px;
-}
-
-.oja-check,
-.oja-needs ul,
-.oja-verify ul {
-  list-style: none;
-}
-
-.oja-check {
-  display: flex;
-  gap: 0.55rem;
-  align-items: flex-start;
-  padding: 0.42rem 0;
-  font-size: 0.94rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
-}
-
-.oja-check:last-child {
-  border-bottom: 0;
-}
-
-.oja-check.is-ok span:first-child {
-  color: var(--olive-soft);
-  font-family: var(--font-mono);
-}
-
-.oja-check.is-bad span:first-child {
-  color: var(--warn);
-  font-family: var(--font-mono);
-}
-
-.oja-verify {
-  margin-top: 0.9rem;
-  padding: 0.8rem 0.85rem;
-  border: 1px dashed color-mix(in srgb, var(--olive) 35%, var(--line));
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--olive) 5%, var(--panel));
-}
-
-.oja-invoice-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  margin: 0.85rem 0;
-}
-
-.oja-invoice-line,
-.oja-invoice-total {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.oja-invoice-total {
-  padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
-  font-size: 1.05rem;
-}
-
-.oja-slider-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.85rem;
-  align-items: center;
-  margin: 0.9rem 0;
-}
-
-.oja-slider-row input[type="range"] {
-  width: 100%;
-  accent-color: var(--coral);
-}
-
-.oja-slider-row strong {
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  color: var(--olive);
-}
-
-.oja-risk {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-radius: var(--radius);
-  padding: 0.65rem 0.8rem;
-  font-size: 0.88rem;
-  margin-top: 0.55rem;
-  font-family: var(--font-mono);
-  letter-spacing: 0.03em;
-}
-
-.oja-risk.is-low {
-  background: color-mix(in srgb, var(--olive) 10%, var(--panel));
-  color: var(--olive);
-  border: 1px solid color-mix(in srgb, var(--olive) 25%, var(--line));
-}
-
-.oja-risk.is-medium {
-  background: color-mix(in srgb, var(--coral) 12%, var(--panel));
-  color: var(--coral-deep);
-  border: 1px solid color-mix(in srgb, var(--coral) 30%, var(--line));
-}
-
-.oja-risk.is-high {
-  background: color-mix(in srgb, var(--warn) 12%, var(--panel));
-  color: var(--warn);
-  border: 1px solid color-mix(in srgb, var(--warn) 28%, var(--line));
-}
-
-.oja-warn {
-  color: var(--warn);
-  margin-top: 0.5rem;
-  font-size: 0.9rem;
-}
-
-.oja-timeline {
-  margin-top: 0.9rem;
-}
-
-.oja-timeline ol {
-  margin: 0.45rem 0 0 1.1rem;
+  background: var(--paper);
   color: var(--mute);
-  font-size: 0.88rem;
-  font-family: var(--font-mono);
+  font-weight: 650;
 }
 
-.oja-note-body {
-  margin-top: 0.55rem;
-  line-height: 1.55;
+.oja-status.is-olive {
+  color: var(--acid-ink);
+  background: var(--acid);
+  border-color: transparent;
 }
-
-.oja-cheat {
-  background: var(--olive);
-  color: #f4efe8;
-  border-color: var(--olive);
+.oja-status.is-coral {
+  color: var(--ink);
+  background: var(--sand);
+  border-color: var(--line);
 }
-
-.oja-cheat .oja-label {
-  color: color-mix(in srgb, #f4efe8 65%, transparent);
-}
-
-.oja-cheat h2 {
-  font-family: var(--font-display);
-  letter-spacing: -0.03em;
-  font-weight: 600;
-}
-
-.oja-cheat .oja-muted {
-  color: color-mix(in srgb, #f4efe8 70%, transparent);
-}
-
-.oja-cheat-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  margin-top: 0.9rem;
-}
-
-.oja-cheat-item {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-  border: 1px solid color-mix(in srgb, #f4efe8 18%, transparent);
-  border-radius: 10px;
-  padding: 0.7rem 0.8rem;
-}
-
-.oja-blocked {
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #f0b4a8;
-  white-space: nowrap;
+.oja-status.is-warn {
+  color: var(--warn);
+  background: #f8e8e4;
 }
 
 .oja-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  justify-content: flex-end;
+  gap: 0.4rem;
 }
 
 .oja-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius);
-  padding: 0.75rem 1.05rem;
-  font-weight: 650;
-  font-size: 0.9rem;
-  letter-spacing: -0.01em;
-  transition: transform 0.12s ease, filter 0.12s ease;
-}
-
-.oja-btn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  filter: brightness(0.97);
+  border-radius: 12px;
+  padding: 0.72rem 1rem;
+  font-weight: 750;
+  font-size: 0.92rem;
 }
 
 .oja-btn:disabled {
@@ -580,54 +740,851 @@ button {
 }
 
 .oja-btn-primary {
-  background: var(--coral);
-  color: #fffaf7;
+  background: var(--acid);
+  color: var(--acid-ink);
+  border: 0;
+  box-shadow: 0 8px 18px rgba(15, 118, 110, 0.16);
 }
-
+.oja-btn-primary:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+  box-shadow: 0 12px 26px rgba(12, 79, 74, 0.28);
+}
 .oja-btn-secondary {
-  background: var(--olive);
-  color: #f4efe8;
+  background: var(--ink);
+  color: var(--acid);
+  border: 0;
 }
-
+.oja-btn-secondary:hover:not(:disabled) {
+  background: var(--teal);
+  color: #fff;
+}
 .oja-btn-ghost {
-  background: transparent;
+  background: var(--paper);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--line);
 }
+.oja-btn-ghost:hover:not(:disabled) {
+  background: #e7f6f4;
+  color: var(--teal-deep);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+
+.oja-stat-band {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--sand);
+  border-radius: 16px;
+  border: 0;
+  overflow: hidden;
+}
+
+.oja-stat-band .oja-kpi {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  padding: 0.95rem 1rem;
+}
+.oja-stat-band .oja-kpi:first-child {
+  border-left: 0;
+}
+.oja-stat-band .oja-kpi:last-child {
+  background: var(--acid);
+  border-left-color: transparent;
+}
+.oja-stat-band .oja-kpi:last-child .oja-label,
+.oja-stat-band .oja-kpi:last-child .oja-kpi-hint {
+  color: var(--acid-ink);
+}
+
+.oja-kpi-value {
+  font-size: 1.55rem;
+  margin-top: 0.2rem;
+  line-height: 1;
+}
+.oja-kpi-hint {
+  margin-top: 0.25rem;
+  color: var(--mute);
+  font-size: 0.78rem;
+}
+
+.oja-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.8fr);
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.oja-col-side .oja-verify {
+  margin-top: 0;
+  height: 100%;
+}
+
+.oja-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.oja-col-full {
+  grid-column: 1 / -1;
+}
+
+.oja-panel,
+.oja-card,
+.oja-score,
+.oja-advance,
+.oja-screen-panel {
+  background: var(--paper);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+}
+
+.oja-panel,
+.oja-card,
+.oja-score,
+.oja-screen-panel {
+  padding: 1rem 1.05rem 1.1rem;
+}
+
+.oja-score-head,
+.oja-panel-head,
+.oja-invoice-top,
+.oja-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.oja-section-head h2 {
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.oja-score-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.oja-score-num {
+  font-size: clamp(3.2rem, 6vw, 4.2rem);
+  line-height: 0.86;
+}
+
+.oja-score-den {
+  font-family: var(--font-mono);
+  color: var(--mute);
+  padding-bottom: 0.4rem;
+  font-size: 0.8rem;
+}
+
+.oja-pill {
+  font-size: 0.75rem;
+  color: var(--mute);
+}
+
+.oja-meter {
+  display: flex;
+  gap: 3px;
+  margin-top: 0.85rem;
+}
+.oja-meter span {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--line);
+}
+.oja-meter span.is-on {
+  background: var(--teal);
+}
+.oja-meter span.is-hot {
+  background: var(--acid);
+}
+
+.oja-chart {
+  display: block;
+  width: 100%;
+  height: 168px;
+  margin-top: 0.35rem;
+  overflow: visible;
+}
+.oja-chart-base {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.oja-chart-area {
+  animation: chart-fade 700ms ease both;
+}
+.oja-chart-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: chart-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.oja-chart-dot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 2;
+  transition: r 160ms ease;
+}
+.oja-chart-dot.is-on {
+  fill: var(--acid);
+}
+.oja-chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+.oja-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.15rem;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--mute);
+  letter-spacing: -0.01em;
+}
+.oja-chart-axis span {
+  white-space: nowrap;
+}
+.oja-chart-axis span:nth-child(2) {
+  text-align: center;
+}
+.oja-chart-axis span:last-child {
+  text-align: right;
+}
+.oja-chart-readout {
+  font-size: 0.82rem;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+.oja-chart-readout strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.oja-check,
+.oja-needs ul,
+.oja-verify ul,
+.oja-track {
+  list-style: none;
+}
+
+.oja-check {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.94rem;
+}
+.oja-check:last-child {
+  border-bottom: 0;
+}
+
+.oja-check-mark {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  flex: none;
+  font-weight: 800;
+}
+.oja-check.is-ok .oja-check-mark {
+  background: var(--acid);
+  color: var(--acid-ink);
+}
+.oja-check.is-bad .oja-check-mark {
+  background: #f8e4df;
+  color: var(--warn);
+}
+
+.oja-needs.oja-panel {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.oja-needs ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+
+.oja-needs .oja-check {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+  min-height: 6.1rem;
+  margin: 0;
+  padding: 0.85rem 0.85rem 0.9rem;
+  border: 0;
+  border-radius: 16px;
+  background: var(--sand);
+  font-size: 0.92rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+}
+
+.oja-needs .oja-check.is-ok {
+  background: color-mix(in srgb, var(--acid) 46%, white);
+}
+
+.oja-needs .oja-check.is-bad {
+  background: #fdeceb;
+}
+
+.oja-needs .oja-check-mark {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.oja-col-side .oja-section-head {
+  margin-bottom: -0.15rem;
+}
+
+.oja-col-side .oja-section-head h2 {
+  font-family: var(--font-display);
+  font-weight: 560;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+}
+
+.oja-verify {
+  margin-top: 0.85rem;
+  padding: 0.75rem 0.8rem 0.35rem;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #ecfdf8;
+  border: 0;
+}
+.oja-verify .oja-label,
+.oja-verify .oja-check {
+  color: #ecfdf8;
+  border-bottom-color: rgba(236, 253, 248, 0.12);
+}
+.oja-verify .oja-check-mark {
+  background: var(--acid);
+  color: var(--acid-ink);
+  border-color: var(--acid);
+}
+
+.oja-invoice h2 {
+  font-size: 1.45rem;
+  margin-top: 0.25rem;
+}
+.oja-invoice-tag {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.oja-invoice-line,
+.oja-invoice-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.oja-invoice-line {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.oja-invoice-total {
+  padding-top: 0.75rem;
+}
+.oja-invoice-total strong {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.oja-stage[data-screen="sale"] .oja-desk {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 680px;
+  gap: 1rem;
+}
+
+.oja-stage[data-screen="sale"] .oja-actions {
+  justify-content: flex-start;
+}
+
+.oja-advance {
+  padding: 1.1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.oja-advance h2 {
+  font-size: 1.6rem;
+  margin-top: 0.2rem;
+}
+.oja-advance-num {
+  font-size: clamp(2.8rem, 5vw, 3.6rem);
+  font-weight: 800;
+}
+.oja-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--teal);
+}
+.oja-meters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.oja-meters .oja-kpi {
+  background: var(--sand);
+  border-radius: 12px;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--line);
+}
+.oja-risk {
+  display: flex;
+  justify-content: space-between;
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.9rem;
+}
+.oja-risk span:first-child {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.oja-risk.is-low {
+  background: color-mix(in srgb, var(--acid) 40%, var(--paper));
+  color: var(--acid-ink);
+}
+.oja-risk.is-medium {
+  background: #fbeae6;
+  color: var(--warn);
+}
+.oja-risk.is-high {
+  background: #f8e8e4;
+  color: var(--warn);
+}
+.oja-warn {
+  color: var(--warn);
+  margin-top: 0.35rem;
+}
+.oja-track {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+.oja-track li {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--mute);
+}
+.oja-track-dot {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--acid);
+}
+.oja-track-pay {
+  color: var(--ink);
+}
+
+.oja-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(14rem, 0.7fr);
+  gap: 1rem;
+  align-items: start;
+}
+.oja-note .oja-verify {
+  margin-top: 0;
+}
+.oja-note-body {
+  margin-top: 0.45rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+
+.oja-cheat h2 {
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
+  max-width: 28ch;
+  margin-bottom: 0.85rem;
+}
+.oja-cheat-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.oja-cheat-item {
+  background: var(--paper);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 10rem;
+}
+.oja-cheat-item strong {
+  font-size: 1.15rem;
+}
+.oja-cheat-item p {
+  color: var(--mute);
+  font-size: 0.9rem;
+}
+.oja-blocked {
+  align-self: flex-start;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acid-ink);
+  background: var(--acid);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.2rem 0.45rem;
+}
 
 .oja-callout {
-  border-radius: 10px;
-  padding: 0.7rem 0.85rem;
-  font-size: 0.9rem;
-  margin: 0.9rem 1.4rem 0;
-  position: relative;
-  z-index: 2;
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  background: var(--sand);
+  border: 1px solid var(--line);
+  line-height: 1.45;
 }
-
 .oja-callout.is-warn {
-  background: color-mix(in srgb, var(--warn) 12%, var(--panel));
   color: var(--warn);
-  border: 1px solid color-mix(in srgb, var(--warn) 25%, var(--line));
+}
+.oja-advance > .oja-btn-primary {
+  align-self: flex-start;
 }
 
-.oja-callout.is-ok {
-  background: color-mix(in srgb, var(--olive) 10%, var(--panel));
-  color: var(--olive);
-  border: 1px solid color-mix(in srgb, var(--olive) 22%, var(--line));
-}
-
-.oja-callout.is-info {
-  background: color-mix(in srgb, var(--coral) 10%, var(--panel));
-  color: var(--coral-deep);
-  border: 1px solid color-mix(in srgb, var(--coral) 25%, var(--line));
-}
-
-@media (max-width: 720px) {
-  .oja-top {
+@media (max-width: 920px) {
+  .oja-app {
     grid-template-columns: 1fr;
   }
-
-  .oja-top-controls {
+  .oja-field {
+    min-height: auto;
+    padding: 1.35rem 1.35rem 1.5rem;
+    gap: 1.1rem;
+  }
+  .oja-field-quote {
+    max-width: none;
+    font-size: 1.35rem;
+  }
+  .oja-field-quote span {
+    max-width: 42ch;
+  }
+  .oja-work {
+    min-height: auto;
+    padding: 1.25rem 1.15rem 1rem;
+  }
+  .oja-grid,
+  .oja-note,
+  .oja-cheat-list,
+  .oja-skel-split,
+  .oja-stat-band,
+  .oja-skel-band,
+  .oja-meters {
+    grid-template-columns: 1fr 1fr;
+  }
+  .oja-desk {
+    grid-template-columns: 1fr;
+  }
+  .oja-desk > .oja-frame,
+  .oja-desk > .oja-actions,
+  .oja-desk > :not(.oja-frame):not(.oja-actions) {
+    grid-column: 1;
+  }
+  .oja-actions {
     justify-content: flex-start;
+  }
+}
+
+@media (max-width: 560px) {
+  .oja-stat-band,
+  .oja-cheat-list,
+  .oja-skel-band,
+  .oja-meters,
+  .oja-grid,
+  .oja-note {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* —— Motion —— */
+
+.oja-field-brand,
+.oja-field-quote,
+.oja-field-accent {
+  animation: field-in 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-field-quote {
+  animation-delay: 90ms;
+}
+
+.oja-field-accent {
+  animation-name: accent-pop;
+  animation-delay: 220ms;
+}
+
+.oja-app:has(.is-streaming) .oja-field-accent {
+  animation: accent-pulse 1.1s ease-in-out infinite;
+}
+
+.oja-step-bar {
+  transform-origin: left center;
+  transition: background 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+}
+
+.oja-step-bar:hover:not(:disabled) {
+  transform: scaleY(1.8);
+}
+
+.oja-chip,
+.oja-btn,
+.oja-btn-ask,
+.oja-menu summary {
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    color 160ms ease;
+}
+
+.oja-chip:hover:not(:disabled),
+.oja-btn:hover:not(:disabled),
+.oja-btn-ask:hover:not(:disabled),
+.oja-menu summary:hover {
+  transform: translateY(-1px);
+}
+
+.oja-menu summary:hover {
+  background: var(--sand);
+}
+
+.oja-btn-primary:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+  box-shadow: 0 12px 26px rgba(12, 79, 74, 0.28);
+}
+
+.oja-btn-ghost:hover:not(:disabled) {
+  background: #e7f6f4;
+  color: var(--teal-deep);
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+
+.oja-btn-secondary:hover:not(:disabled) {
+  background: var(--teal);
+  color: #fff;
+}
+
+.oja-btn-ask:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+}
+
+.oja-chip.is-next:hover:not(:disabled) {
+  background: var(--teal-deep);
+  color: var(--acid);
+  animation: none;
+}
+
+.oja-chip:active:not(:disabled),
+.oja-btn:active:not(:disabled),
+.oja-btn-ask:active:not(:disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.oja-chip.is-next {
+  animation: next-nudge 2.4s ease-in-out 800ms infinite;
+}
+
+.oja-ask {
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.oja-ask:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--acid) 72%, transparent);
+}
+
+.oja-stage-in .oja-desk > * {
+  animation: desk-rise 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-stage-in .oja-desk > *:nth-child(2) { animation-delay: 60ms; }
+.oja-stage-in .oja-desk > *:nth-child(3) { animation-delay: 110ms; }
+.oja-stage-in .oja-desk > *:nth-child(4) { animation-delay: 160ms; }
+.oja-stage-in .oja-desk > *:nth-child(5) { animation-delay: 210ms; }
+
+.oja-check {
+  animation: desk-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-check:nth-child(2) { animation-delay: 50ms; }
+.oja-check:nth-child(3) { animation-delay: 90ms; }
+.oja-check:nth-child(4) { animation-delay: 130ms; }
+.oja-check:nth-child(5) { animation-delay: 170ms; }
+
+.oja-check-mark {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.oja-check.is-ok .oja-check-mark {
+  animation: mark-pop 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-meter span {
+  transform-origin: left center;
+  animation: meter-in 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-chart-line {
+  animation: chart-draw 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-banner {
+  animation: desk-rise 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-menu-panel {
+  transform-origin: top right;
+  animation: menu-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.oja-slider-row input[type="range"] {
+  transition: accent-color 160ms ease;
+}
+
+.oja-slider-row input[type="range"]:active {
+  accent-color: var(--acid-ink);
+}
+
+@keyframes field-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes accent-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes accent-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--acid) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--acid) 45%, transparent);
+  }
+}
+
+@keyframes desk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes next-nudge {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  80% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes mark-pop {
+  from {
+    transform: scale(0.4);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes meter-in {
+  from {
+    transform: scaleX(0.15);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chart-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -29,7 +29,7 @@ async function ensureCaptionStyles() {
       #oja-demo-caption {
         position: fixed;
         left: 50%;
-        bottom: 1.35rem;
+        bottom: 7.25rem;
         transform: translateX(-50%);
         z-index: 99999;
         max-width: min(920px, 92vw);
@@ -48,8 +48,8 @@ async function ensureCaptionStyles() {
       #oja-demo-caption.is-on { opacity: 1; }
       #oja-demo-badge {
         position: fixed;
-        top: 1rem;
-        left: 1rem;
+        top: 4.4rem;
+        left: 1.25rem;
         z-index: 99999;
         padding: 0.35rem 0.7rem;
         border-radius: 999px;
@@ -128,7 +128,7 @@ try {
   await waitQuiet(800);
 
   await caption("Ask once. Get the credit screen — not a wall of text.", 2800);
-  await clickChip("How's my shop?");
+  await page.getByRole("heading", { level: 1 }).waitFor({ timeout: 15000 });
   await waitQuiet(2800);
   await caption("Score, Need list, and caps — all from the credit engine.", 3200);
 

@@ -2,76 +2,100 @@
   "root": "DeskShell",
   "components": {
     "DeskShell": {
-      "signature": "DeskShell(children: (SectionTitle | ScoreHero | KpiRow | SalesSpark | NeedList | InvoicePanel | AdvanceControls | LenderNote | CheatPanel | ActionBar | Callout | VerifyStrip)[])",
-      "description": "Root full-screen merchant desk. Always start with DeskShell."
+      "signature": "DeskShell(children: (ScreenFrame | SectionTitle | SectionHead | DeskGrid | ScoreHero | StatBand | KpiRow | SalesSpark | NeedList | InvoicePanel | AdvanceControls | LenderNote | CheatPanel | ActionBar | Callout | VerifyStrip)[])",
+      "description": "Root of every screen. Order: ScreenFrame, ActionBar, then StatBand and/or DeskGrid. Never wrap this in Markdown."
+    },
+    "DeskGrid": {
+      "signature": "DeskGrid(columns: DeskCol[])",
+      "description": "Two-column body. Main column is the wider one. Put the primary instrument there and the checklist or audit in side."
+    },
+    "DeskCol": {
+      "signature": "DeskCol(span?: \"main\" | \"side\" | \"full\", children: (SectionTitle | SectionHead | ScoreHero | StatBand | KpiRow | SalesSpark | NeedList | InvoicePanel | AdvanceControls | LenderNote | CheatPanel | ActionBar | Callout | VerifyStrip)[])",
+      "description": "Column inside DeskGrid. main holds the score, chart, or invoice. side holds eligibility, audit, or repayment figures. full spans both."
+    },
+    "ScreenFrame": {
+      "signature": "ScreenFrame(eyebrow: string, title: string, lede: string, chips?: StatusChip[])",
+      "description": "Screen header: mono eyebrow, display title, one-sentence lede, optional StatusChips inline with the sentence. Use once, as the first DeskShell child."
+    },
+    "SectionHead": {
+      "signature": "SectionHead(title: string, action?: DeskButton)",
+      "description": "In-canvas section header: title on the left, optional DeskButton on the right. The button is a component reference, never a plain string."
     },
     "SectionTitle": {
       "signature": "SectionTitle(eyebrow?: string, title: string, subtitle?: string)",
-      "description": "Screen heading with optional eyebrow."
+      "description": "Legacy screen heading. Prefer ScreenFrame on new screens."
+    },
+    "StatusChip": {
+      "signature": "StatusChip(label: string, tone?: \"olive\" | \"coral\" | \"stone\" | \"warn\")",
+      "description": "Inline status chip beside a screen lede. tone is olive, coral, stone, or warn. Not a button."
     },
     "ScoreHero": {
       "signature": "ScoreHero(score: number, subtitle?: string)",
-      "description": "Giant credit score out of 100 with optional tier subtitle."
+      "description": "Credit score instrument out of 100, with a segmented meter and a short status line."
+    },
+    "StatBand": {
+      "signature": "StatBand(items: Kpi[])",
+      "description": "Full-width metric band under the screen header. Four Kpi cells: sales, customers, volume, max advance."
     },
     "Kpi": {
-      "signature": "Kpi(label: string, value: string)",
-      "description": "Single KPI tile: label and preformatted value string."
+      "signature": "Kpi(label: string, value: string, hint?: string)",
+      "description": "One metric cell: label, preformatted value, optional hint. Values must come from the engine."
     },
     "KpiRow": {
       "signature": "KpiRow(items: Kpi[])",
-      "description": "Row of KPI tiles for sales, customers, volume, days."
+      "description": "Loose row of KPI cells. Prefer StatBand for the credit desk."
     },
     "SalesSpark": {
       "signature": "SalesSpark(title?: string, days: string[], volumes: number[])",
-      "description": "Simple bar sparkline of recent daily USDC volume. Pass parallel day labels and volumes."
+      "description": "Area chart of recent daily USDC volume. Pass parallel day labels and volumes from the shop spark."
     },
     "NeedList": {
       "signature": "NeedList(title?: string, items: CheckItem[])",
-      "description": "Eligibility checklist before an advance."
+      "description": "Eligibility checklist. Title may be empty when a SectionHead already names the column."
     },
     "CheckItem": {
       "signature": "CheckItem(ok: boolean, label: string)",
-      "description": "One verification or need row with ok flag and label."
+      "description": "One verification or eligibility row. ok true draws a pass mark; false draws a block."
     },
     "VerifyStrip": {
       "signature": "VerifyStrip(title?: string, items: CheckItem[])",
-      "description": "Trust strip listing code checks under AI output. Always include on money screens."
+      "description": "Olive code-audit console. Required on every money screen (sale, advance, confirm). Pass CheckItems whose labels restate figures the engine already computed."
     },
     "InvoiceLine": {
       "signature": "InvoiceLine(label: string, amount: string)",
-      "description": "One invoice line: qty, item, and formatted amount."
+      "description": "One invoice line: qty and item on the left, formatted amount on the right."
     },
     "InvoicePanel": {
       "signature": "InvoicePanel(title: string, total: string, lines: InvoiceLine[], checks: VerifyStrip)",
-      "description": "Sale invoice with lines, total, and nested VerifyStrip."
+      "description": "Sale invoice with lines, total, and a nested VerifyStrip. Always include the strip."
     },
     "AdvanceControls": {
       "signature": "AdvanceControls(maxAdvance: number, amount?: $binding<number>, avgSale?: number)",
-      "description": "Interactive advance simulator. maxAdvance and suggested amount are numbers from the credit engine. Slider updates fee/risk locally with no model call."
+      "description": "Working-capital instrument. maxAdvance and amount are numbers from the credit engine. Dragging the slider recomputes fee, risk, and the repayment track in the browser — zero model calls."
     },
     "LenderNote": {
       "signature": "LenderNote(body: string, checks: VerifyStrip)",
-      "description": "Warm lender memo with nested VerifyStrip for digit audit."
+      "description": "Lender memo on the left, nested VerifyStrip digit audit on the right."
     },
     "CheatItem": {
       "signature": "CheatItem(attempt: string, result: string, detail: string)",
-      "description": "One failed cheat attempt showing Blocked result."
+      "description": "One failed cheat attempt. result should read as Blocked."
     },
     "CheatPanel": {
       "signature": "CheatPanel(headline?: string, items: CheatItem[])",
-      "description": "Try-to-cheat trust theater with canned Blocked results."
+      "description": "Three-up trust grid. Each item is a cheat the rules refuse."
     },
     "DeskButton": {
       "signature": "DeskButton(label: string, variant?: \"primary\" | \"secondary\" | \"ghost\", action?: ActionExpression)",
-      "description": "Primary or secondary action button for screen transitions."
+      "description": "Action. primary for the page CTA, secondary inside a SectionHead, ghost for back. Wire @MarkPaid, @PrepareAdvance, @ToAssistant, or other library actions."
     },
     "ActionBar": {
       "signature": "ActionBar(buttons: DeskButton[])",
-      "description": "Row of DeskButtons for the next product step."
+      "description": "Page-level action row. Place it immediately after ScreenFrame so the primary CTA sits on the header, opposite the title."
     },
     "Callout": {
       "signature": "Callout(tone: \"warn\" | \"ok\" | \"info\", text: string)",
-      "description": "Warning or success banner."
+      "description": "Short note. tone is warn, ok, or info."
     }
   },
   "componentGroups": [
@@ -79,20 +103,30 @@
       "name": "Layout",
       "components": [
         "DeskShell",
+        "ScreenFrame",
+        "SectionHead",
+        "StatusChip",
+        "DeskGrid",
+        "DeskCol",
         "SectionTitle",
+        "StatBand",
         "ActionBar",
         "DeskButton",
         "Callout"
       ],
       "notes": [
-        "- Always set root = DeskShell([...]).",
-        "- Put ActionBar last with @ToAssistant for the next screen."
+        "- root = DeskShell([frame, actions, band, grid]) — ScreenFrame then ActionBar so the CTA sits on the title row.",
+        "- ScreenFrame(eyebrow, title, lede, [StatusChip, ...]).",
+        "- SectionHead(title) or SectionHead(title, deskButton). The second argument is a DeskButton, never a string.",
+        "- DeskGrid is two columns: DeskCol(\"main\", [...]) and DeskCol(\"side\", [...]).",
+        "- Credit desk main: ScoreHero, SectionHead, SalesSpark. Side: SectionHead, NeedList, Callout."
       ]
     },
     {
       "name": "Credit",
       "components": [
         "ScoreHero",
+        "StatBand",
         "Kpi",
         "KpiRow",
         "SalesSpark",
@@ -100,8 +134,9 @@
         "AdvanceControls"
       ],
       "notes": [
-        "- Numbers must come from tool results / provided shop JSON — never invent amounts.",
-        "- AdvanceControls updates locally when the slider moves; pass maxAdvance from credit engine."
+        "- Every number comes from tool results or the shop JSON. Never invent a score, cap, fee, or volume.",
+        "- Kpi(label, value, hint).",
+        "- AdvanceControls(maxAdvance, amount, avgSale). The slider recomputes fee, risk, and repayment locally."
       ]
     },
     {
@@ -116,8 +151,9 @@
         "CheatItem"
       ],
       "notes": [
-        "- Every money surface must include VerifyStrip.",
-        "- CheatPanel only on confirm / trust screens."
+        "- Sale, advance, and confirm screens must include VerifyStrip.",
+        "- InvoicePanel and LenderNote take the strip as their last argument.",
+        "- Mark paid is @MarkPaid(). Prepare is @PrepareAdvance(amount)."
       ]
     }
   ],
@@ -128,15 +164,15 @@
     },
     "RequestAdvance": {
       "signature": "RequestAdvance(amount: number)",
-      "description": "Confirm an advance using the slider amount currently on screen."
+      "description": "Open confirm for the amount currently on the slider."
     },
     "PrepareAdvance": {
       "signature": "PrepareAdvance(amount: number)",
-      "description": "Prepare an advance request (demo toast / confirm)."
+      "description": "Prepare an advance packet for the given amount."
     },
     "ShowCheat": {
       "signature": "ShowCheat()",
-      "description": "Reveal the try-to-cheat panel results."
+      "description": "Open the try-to-cheat screen."
     }
   },
   "schema": {
@@ -146,11 +182,29 @@
       "DeskShell": {
         "$ref": "#/$defs/DeskShell"
       },
+      "DeskGrid": {
+        "$ref": "#/$defs/DeskGrid"
+      },
+      "DeskCol": {
+        "$ref": "#/$defs/DeskCol"
+      },
+      "ScreenFrame": {
+        "$ref": "#/$defs/ScreenFrame"
+      },
+      "SectionHead": {
+        "$ref": "#/$defs/SectionHead"
+      },
       "SectionTitle": {
         "$ref": "#/$defs/SectionTitle"
       },
+      "StatusChip": {
+        "$ref": "#/$defs/StatusChip"
+      },
       "ScoreHero": {
         "$ref": "#/$defs/ScoreHero"
+      },
+      "StatBand": {
+        "$ref": "#/$defs/StatBand"
       },
       "Kpi": {
         "$ref": "#/$defs/Kpi"
@@ -200,8 +254,14 @@
     },
     "required": [
       "DeskShell",
+      "DeskGrid",
+      "DeskCol",
+      "ScreenFrame",
+      "SectionHead",
       "SectionTitle",
+      "StatusChip",
       "ScoreHero",
+      "StatBand",
       "Kpi",
       "KpiRow",
       "SalesSpark",
@@ -228,10 +288,22 @@
             "items": {
               "anyOf": [
                 {
+                  "$ref": "#/$defs/ScreenFrame"
+                },
+                {
                   "$ref": "#/$defs/SectionTitle"
                 },
                 {
+                  "$ref": "#/$defs/SectionHead"
+                },
+                {
+                  "$ref": "#/$defs/DeskGrid"
+                },
+                {
                   "$ref": "#/$defs/ScoreHero"
+                },
+                {
+                  "$ref": "#/$defs/StatBand"
                 },
                 {
                   "$ref": "#/$defs/KpiRow"
@@ -271,7 +343,56 @@
           "children"
         ],
         "additionalProperties": false,
-        "description": "Root full-screen merchant desk. Always start with DeskShell."
+        "description": "Root of every screen. Order: ScreenFrame, ActionBar, then StatBand and/or DeskGrid. Never wrap this in Markdown."
+      },
+      "ScreenFrame": {
+        "type": "object",
+        "properties": {
+          "eyebrow": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "lede": {
+            "type": "string"
+          },
+          "chips": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/StatusChip"
+            }
+          }
+        },
+        "required": [
+          "eyebrow",
+          "title",
+          "lede"
+        ],
+        "additionalProperties": false,
+        "description": "Screen header: mono eyebrow, display title, one-sentence lede, optional StatusChips inline with the sentence. Use once, as the first DeskShell child."
+      },
+      "StatusChip": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "olive",
+              "coral",
+              "stone",
+              "warn"
+            ]
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "Inline status chip beside a screen lede. tone is olive, coral, stone, or warn. Not a button."
       },
       "SectionTitle": {
         "type": "object",
@@ -290,274 +411,23 @@
           "title"
         ],
         "additionalProperties": false,
-        "description": "Screen heading with optional eyebrow."
+        "description": "Legacy screen heading. Prefer ScreenFrame on new screens."
       },
-      "ScoreHero": {
-        "type": "object",
-        "properties": {
-          "score": {
-            "type": "number"
-          },
-          "subtitle": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "score"
-        ],
-        "additionalProperties": false,
-        "description": "Giant credit score out of 100 with optional tier subtitle."
-      },
-      "KpiRow": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/Kpi"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false,
-        "description": "Row of KPI tiles for sales, customers, volume, days."
-      },
-      "Kpi": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "label",
-          "value"
-        ],
-        "additionalProperties": false,
-        "description": "Single KPI tile: label and preformatted value string."
-      },
-      "SalesSpark": {
+      "SectionHead": {
         "type": "object",
         "properties": {
           "title": {
             "type": "string"
           },
-          "days": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "volumes": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
+          "action": {
+            "$ref": "#/$defs/DeskButton"
           }
         },
         "required": [
-          "days",
-          "volumes"
+          "title"
         ],
         "additionalProperties": false,
-        "description": "Simple bar sparkline of recent daily USDC volume. Pass parallel day labels and volumes."
-      },
-      "NeedList": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/CheckItem"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false,
-        "description": "Eligibility checklist before an advance."
-      },
-      "CheckItem": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean"
-          },
-          "label": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "ok",
-          "label"
-        ],
-        "additionalProperties": false,
-        "description": "One verification or need row with ok flag and label."
-      },
-      "InvoicePanel": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "total": {
-            "type": "string"
-          },
-          "lines": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/InvoiceLine"
-            }
-          },
-          "checks": {
-            "$ref": "#/$defs/VerifyStrip"
-          }
-        },
-        "required": [
-          "title",
-          "total",
-          "lines",
-          "checks"
-        ],
-        "additionalProperties": false,
-        "description": "Sale invoice with lines, total, and nested VerifyStrip."
-      },
-      "InvoiceLine": {
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "amount": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "label",
-          "amount"
-        ],
-        "additionalProperties": false,
-        "description": "One invoice line: qty, item, and formatted amount."
-      },
-      "VerifyStrip": {
-        "type": "object",
-        "properties": {
-          "title": {
-            "type": "string"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/CheckItem"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false,
-        "description": "Trust strip listing code checks under AI output. Always include on money screens."
-      },
-      "AdvanceControls": {
-        "type": "object",
-        "properties": {
-          "maxAdvance": {
-            "type": "number"
-          },
-          "amount": {
-            "type": "number"
-          },
-          "avgSale": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "maxAdvance"
-        ],
-        "additionalProperties": false,
-        "description": "Interactive advance simulator. maxAdvance and suggested amount are numbers from the credit engine. Slider updates fee/risk locally with no model call."
-      },
-      "LenderNote": {
-        "type": "object",
-        "properties": {
-          "body": {
-            "type": "string"
-          },
-          "checks": {
-            "$ref": "#/$defs/VerifyStrip"
-          }
-        },
-        "required": [
-          "body",
-          "checks"
-        ],
-        "additionalProperties": false,
-        "description": "Warm lender memo with nested VerifyStrip for digit audit."
-      },
-      "CheatPanel": {
-        "type": "object",
-        "properties": {
-          "headline": {
-            "type": "string"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/CheatItem"
-            }
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "additionalProperties": false,
-        "description": "Try-to-cheat trust theater with canned Blocked results."
-      },
-      "CheatItem": {
-        "type": "object",
-        "properties": {
-          "attempt": {
-            "type": "string"
-          },
-          "result": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "attempt",
-          "result",
-          "detail"
-        ],
-        "additionalProperties": false,
-        "description": "One failed cheat attempt showing Blocked result."
-      },
-      "ActionBar": {
-        "type": "object",
-        "properties": {
-          "buttons": {
-            "type": "array",
-            "items": {
-              "$ref": "#/$defs/DeskButton"
-            }
-          }
-        },
-        "required": [
-          "buttons"
-        ],
-        "additionalProperties": false,
-        "description": "Row of DeskButtons for the next product step."
+        "description": "In-canvas section header: title on the left, optional DeskButton on the right. The button is a component reference, never a plain string."
       },
       "DeskButton": {
         "type": "object",
@@ -581,7 +451,7 @@
           "label"
         ],
         "additionalProperties": false,
-        "description": "Primary or secondary action button for screen transitions."
+        "description": "Action. primary for the page CTA, secondary inside a SectionHead, ghost for back. Wire @MarkPaid, @PrepareAdvance, @ToAssistant, or other library actions."
       },
       "ActionExpression": {
         "anyOf": [
@@ -639,6 +509,375 @@
           }
         ]
       },
+      "DeskGrid": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/DeskCol"
+            }
+          }
+        },
+        "required": [
+          "columns"
+        ],
+        "additionalProperties": false,
+        "description": "Two-column body. Main column is the wider one. Put the primary instrument there and the checklist or audit in side."
+      },
+      "DeskCol": {
+        "type": "object",
+        "properties": {
+          "span": {
+            "type": "string",
+            "enum": [
+              "main",
+              "side",
+              "full"
+            ]
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SectionTitle"
+                },
+                {
+                  "$ref": "#/$defs/SectionHead"
+                },
+                {
+                  "$ref": "#/$defs/ScoreHero"
+                },
+                {
+                  "$ref": "#/$defs/StatBand"
+                },
+                {
+                  "$ref": "#/$defs/KpiRow"
+                },
+                {
+                  "$ref": "#/$defs/SalesSpark"
+                },
+                {
+                  "$ref": "#/$defs/NeedList"
+                },
+                {
+                  "$ref": "#/$defs/InvoicePanel"
+                },
+                {
+                  "$ref": "#/$defs/AdvanceControls"
+                },
+                {
+                  "$ref": "#/$defs/LenderNote"
+                },
+                {
+                  "$ref": "#/$defs/CheatPanel"
+                },
+                {
+                  "$ref": "#/$defs/ActionBar"
+                },
+                {
+                  "$ref": "#/$defs/Callout"
+                },
+                {
+                  "$ref": "#/$defs/VerifyStrip"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "children"
+        ],
+        "additionalProperties": false,
+        "description": "Column inside DeskGrid. main holds the score, chart, or invoice. side holds eligibility, audit, or repayment figures. full spans both."
+      },
+      "ScoreHero": {
+        "type": "object",
+        "properties": {
+          "score": {
+            "type": "number"
+          },
+          "subtitle": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "score"
+        ],
+        "additionalProperties": false,
+        "description": "Credit score instrument out of 100, with a segmented meter and a short status line."
+      },
+      "StatBand": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Kpi"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Full-width metric band under the screen header. Four Kpi cells: sales, customers, volume, max advance."
+      },
+      "Kpi": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One metric cell: label, preformatted value, optional hint. Values must come from the engine."
+      },
+      "KpiRow": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Kpi"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Loose row of KPI cells. Prefer StatBand for the credit desk."
+      },
+      "SalesSpark": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "volumes": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "days",
+          "volumes"
+        ],
+        "additionalProperties": false,
+        "description": "Area chart of recent daily USDC volume. Pass parallel day labels and volumes from the shop spark."
+      },
+      "NeedList": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CheckItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Eligibility checklist. Title may be empty when a SectionHead already names the column."
+      },
+      "CheckItem": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ok",
+          "label"
+        ],
+        "additionalProperties": false,
+        "description": "One verification or eligibility row. ok true draws a pass mark; false draws a block."
+      },
+      "InvoicePanel": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/InvoiceLine"
+            }
+          },
+          "checks": {
+            "$ref": "#/$defs/VerifyStrip"
+          }
+        },
+        "required": [
+          "title",
+          "total",
+          "lines",
+          "checks"
+        ],
+        "additionalProperties": false,
+        "description": "Sale invoice with lines, total, and a nested VerifyStrip. Always include the strip."
+      },
+      "InvoiceLine": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "description": "One invoice line: qty and item on the left, formatted amount on the right."
+      },
+      "VerifyStrip": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CheckItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Olive code-audit console. Required on every money screen (sale, advance, confirm). Pass CheckItems whose labels restate figures the engine already computed."
+      },
+      "AdvanceControls": {
+        "type": "object",
+        "properties": {
+          "maxAdvance": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "avgSale": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "maxAdvance"
+        ],
+        "additionalProperties": false,
+        "description": "Working-capital instrument. maxAdvance and amount are numbers from the credit engine. Dragging the slider recomputes fee, risk, and the repayment track in the browser — zero model calls."
+      },
+      "LenderNote": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string"
+          },
+          "checks": {
+            "$ref": "#/$defs/VerifyStrip"
+          }
+        },
+        "required": [
+          "body",
+          "checks"
+        ],
+        "additionalProperties": false,
+        "description": "Lender memo on the left, nested VerifyStrip digit audit on the right."
+      },
+      "CheatPanel": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/CheatItem"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "Three-up trust grid. Each item is a cheat the rules refuse."
+      },
+      "CheatItem": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "attempt",
+          "result",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "description": "One failed cheat attempt. result should read as Blocked."
+      },
+      "ActionBar": {
+        "type": "object",
+        "properties": {
+          "buttons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/DeskButton"
+            }
+          }
+        },
+        "required": [
+          "buttons"
+        ],
+        "additionalProperties": false,
+        "description": "Page-level action row. Place it immediately after ScreenFrame so the primary CTA sits on the header, opposite the title."
+      },
       "Callout": {
         "type": "object",
         "properties": {
@@ -659,7 +898,7 @@
           "text"
         ],
         "additionalProperties": false,
-        "description": "Warning or success banner."
+        "description": "Short note. tone is warn, ok, or info."
       }
     },
     "actions": {
@@ -672,7 +911,7 @@
         }
       },
       "RequestAdvance": {
-        "description": "Confirm an advance using the slider amount currently on screen.",
+        "description": "Open confirm for the amount currently on the slider.",
         "params": {
           "type": "object",
           "properties": {
@@ -687,7 +926,7 @@
         }
       },
       "PrepareAdvance": {
-        "description": "Prepare an advance request (demo toast / confirm).",
+        "description": "Prepare an advance packet for the given amount.",
         "params": {
           "type": "object",
           "properties": {
@@ -702,7 +941,7 @@
         }
       },
       "ShowCheat": {
-        "description": "Reveal the try-to-cheat panel results.",
+        "description": "Open the try-to-cheat screen.",
         "params": {
           "type": "object",
           "properties": {},
@@ -713,18 +952,22 @@
   },
   "id": "ojadesk",
   "promptOptions": {
-    "preamble": "You are ÒjàDesk, a generative merchant credit desk.\nEvery answer is a full interactive screen in OpenUI Lang — never Markdown, never plain prose.\nThe trader opens a desk each morning: record a sale, see credit grow, simulate a working-capital advance.\nAll money figures MUST come from tool results or the shop JSON in the user message. Never invent scores, volumes, fees, or caps.\nAlways wrap the program in DeskShell. Always include VerifyStrip on any money surface.",
+    "preamble": "You are ÒjàDesk, a generative merchant credit desk.\nEvery answer is one full screen in OpenUI Lang — the right screen for the question, never Markdown and never a chat transcript.\nThe trader moves sale → credit desk → advance simulation → confirm. Tap targets matter as much as the typed ask.\nAll money figures MUST come from tool results or the shop JSON in the user message. Never invent scores, volumes, fees, or caps.\nRoot is always DeskShell. Order the children ScreenFrame, ActionBar, then the body (StatBand and/or DeskGrid).\nEvery sale, advance, and confirm screen includes VerifyStrip.",
     "additionalRules": [
       "Output ONLY OpenUI Lang. No backticks, no explanation.",
-      "Prefer complete screens: Sale, Desk (credit), Simulator, or Confirm+cheat.",
-      "Use DeskButton with @ToAssistant for next steps (e.g. Simulate advance, Show my credit, Try to cheat).",
-      "For Mark paid use @MarkPaid. For prepare use @PrepareAdvance(amount).",
-      "If the shop is ineligible, show NeedList honestly and do not pretend they can borrow.",
-      "Keep layouts dense and product-like — not a chat card."
+      "ScreenFrame(eyebrow, title, lede, [StatusChip, ...]). StatusChip(label, tone) where tone is olive, coral, stone, or warn.",
+      "ActionBar sits immediately after ScreenFrame. One primary DeskButton, ghosts for the rest.",
+      "SectionHead(title, button) — the second argument is a DeskButton reference, never a string. Use it above a chart or checklist, with the section CTA on the right.",
+      "Credit desk: StatBand of four Kpi cells, then DeskGrid. Main: ScoreHero, SectionHead, SalesSpark. Side: SectionHead, NeedList, Callout.",
+      "Kpi(label, value, hint). Numbers from tools only.",
+      "AdvanceControls(maxAdvance, amount, avgSale). Do not restate fee math as prose — the slider recomputes fee, risk, and repayment locally.",
+      "Sale: DeskGrid with InvoicePanel (nested VerifyStrip) in main. Confirm: LenderNote (nested VerifyStrip) in main.",
+      "Mark paid is @MarkPaid(). Prepare is @PrepareAdvance(amount). Next screens use @ToAssistant.",
+      "If the shop is ineligible, show NeedList honestly and do not offer a live advance."
     ],
     "examples": [
-      "root = DeskShell([title, score, kpis, needs, actions])\ntitle = SectionTitle(\"Credit desk\", \"Mama Bisi Provisions\", \"Every sale builds your credit.\")\nscore = ScoreHero(78, \"Eligible · ladder step after 1 repaid advance\")\nk1 = Kpi(\"Sales\", \"12\")\nk2 = Kpi(\"Customers\", \"5\")\nk3 = Kpi(\"Volume\", \"98.8 USDC\")\nk4 = Kpi(\"Max advance\", \"25 USDC\")\nkpis = KpiRow([k1, k2, k3, k4])\nn1 = CheckItem(true, \"5 of 5 sales\")\nn2 = CheckItem(true, \"3 of 3 customers\")\nn3 = CheckItem(true, \"Clean customer set\")\nn4 = CheckItem(true, \"Ready to request\")\nneeds = NeedList(\"What you still need\", [n1, n2, n3, n4])\nb1 = DeskButton(\"Simulate 25 USDC advance\", \"primary\", @ToAssistant(\"Simulate a 25 USDC advance\"))\nb2 = DeskButton(\"Record a sale\", \"secondary\", @ToAssistant(\"Record a sale: 2 bags of rice 48000 each\"))\nactions = ActionBar([b1, b2])",
-      "root = DeskShell([title, controls, actions])\ntitle = SectionTitle(\"Advance\", \"Simulate working capital\", \"Slider updates from code — no new model call.\")\ncontrols = AdvanceControls(25, 25, 12)\nb1 = DeskButton(\"Request advance\", \"primary\", @ToAssistant(\"Confirm advance request for 25 USDC\"))\nb2 = DeskButton(\"Back to credit desk\", \"ghost\", @ToAssistant(\"Show my credit desk\"))\nactions = ActionBar([b1, b2])"
+      "root = DeskShell([frame, actions, band, grid])\nframe = ScreenFrame(\"Credit desk\", \"Mama Bisi Provisions\", \"12 sales from 5 customers. You can draw up to 25 USDC.\", [ch1, ch2, ch3])\nch1 = StatusChip(\"78 / 100\", \"stone\")\nch2 = StatusChip(\"Eligible\", \"olive\")\nch3 = StatusChip(\"25 USDC cap\", \"coral\")\nb1 = DeskButton(\"Simulate 25 USDC advance\", \"primary\", @ToAssistant(\"Simulate a 25 USDC advance\"))\nb2 = DeskButton(\"Try to cheat\", \"ghost\", @ToAssistant(\"Show try to cheat\"))\nactions = ActionBar([b1, b2])\nk1 = Kpi(\"Sales\", \"12\", \"on record\")\nk2 = Kpi(\"Customers\", \"5\", \"unique payers\")\nk3 = Kpi(\"Volume\", \"98.8 USDC\", \"settled\")\nk4 = Kpi(\"Max advance\", \"25 USDC\", \"available now\")\nband = StatBand([k1, k2, k3, k4])\nscore = ScoreHero(78, \"Eligible for an advance\")\nrecord = DeskButton(\"Record a sale\", \"secondary\", @ToAssistant(\"Record a sale: 2 bags of rice 48000 each\"))\nvolHead = SectionHead(\"Recent volume\", record)\nspark = SalesSpark(\"USDC per day\", [\"12-01\", \"12-02\", \"12-03\"], [18.2, 9.4, 7.1])\nn1 = CheckItem(true, \"5 of 5 sales\")\nn2 = CheckItem(true, \"3 of 3 customers\")\nn3 = CheckItem(true, \"Clean customer set\")\nn4 = CheckItem(true, \"Ready to request\")\nneedHead = SectionHead(\"Eligibility\")\nneeds = NeedList(\"\", [n1, n2, n3, n4])\nwarn = Callout(\"ok\", \"Record looks clean for lenders.\")\nmain = DeskCol(\"main\", [score, volHead, spark])\nside = DeskCol(\"side\", [needHead, needs, warn])\ngrid = DeskGrid([main, side])",
+      "root = DeskShell([frame, actions, grid])\nframe = ScreenFrame(\"New sale\", \"Mama Bisi Provisions\", \"AI writes the invoice. Code re-checks every naira.\", [ch1, ch2])\nch1 = StatusChip(\"1 line\", \"stone\")\nch2 = StatusChip(\"₦96,000\", \"coral\")\nl1 = InvoiceLine(\"2 × bags of rice\", \"₦96,000\")\nc1 = CheckItem(true, \"Total re-added by code: ₦96,000\")\nc2 = CheckItem(true, \"FX owned by code: ₦1,550 / USDC → $61.94\")\nchecks = VerifyStrip(\"Checked by code\", [c1, c2])\ninvoice = InvoicePanel(\"Spoken sale\", \"₦96,000 · $61.94 USDC\", [l1], checks)\nhint = Callout(\"info\", \"Mark paid locks this sale into the credit record.\")\nsideHead = SectionHead(\"Before it counts\")\nmain = DeskCol(\"main\", [invoice])\nside = DeskCol(\"side\", [sideHead, hint])\ngrid = DeskGrid([main, side])\nb1 = DeskButton(\"Mark paid\", \"primary\", @MarkPaid())\nb2 = DeskButton(\"Show credit desk\", \"ghost\", @ToAssistant(\"Show my credit desk\"))\nactions = ActionBar([b1, b2])"
     ]
   }
 }
