@@ -164,12 +164,19 @@ function unlockSpeech() {
   void player.play().catch(() => {});
 }
 
+function spokenScreenLine(): string {
+  const title = document.querySelector(".oja-frame h1")?.textContent?.trim() ?? "";
+  const lede = document.querySelector(".oja-lede > span")?.textContent?.trim() ?? "";
+  const price =
+    [...document.querySelectorAll(".oja-frame .oja-status")]
+      .map((el) => el.textContent?.trim() ?? "")
+      .find((label) => label && !/^Monid\b/i.test(label) && !/^Ledger\b/i.test(label)) ?? "";
+  return [title, price, lede].filter(Boolean).join(". ");
+}
+
 async function speakScreen() {
   if (typeof window === "undefined") return;
-  const title = document.querySelector(".oja-frame h1")?.textContent?.trim();
-  const price = document.querySelector(".oja-status")?.textContent?.trim();
-  const lede = document.querySelector(".oja-lede")?.textContent?.trim();
-  const line = [title, price, lede].filter(Boolean).join(". ");
+  const line = spokenScreenLine();
   if (!line) return;
   window.speechSynthesis?.cancel();
   try {
