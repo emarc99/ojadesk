@@ -3,7 +3,7 @@ import { rejectUntrustedOrigin } from "@/lib/request-guard";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const MODEL = "gemini-3.8-flash-lite-tts";
+const MODEL = "gemini-3.8-flash-tts";
 const VOICE = "Aoede";
 
 export async function POST(req: Request) {
@@ -16,7 +16,11 @@ export async function POST(req: Request) {
   }
 
   const body = (await req.json().catch(() => null)) as { text?: string } | null;
-  const text = body?.text?.trim().slice(0, 400);
+  const text = body?.text
+    ?.replace(/\s*Monid\s*·\s*\$[\d.]+/gi, "")
+    .replace(/\s*Ledger unchanged/gi, "")
+    .trim()
+    .slice(0, 400);
   if (!text) {
     return Response.json({ error: { message: "text is required" } }, { status: 400 });
   }
