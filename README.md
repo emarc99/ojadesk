@@ -6,7 +6,7 @@
 
 **Live desk:** [https://burnthechat.vercel.app](https://burnthechat.vercel.app)  
 **Source:** [https://github.com/emarc99/ojadesk](https://github.com/emarc99/ojadesk)  
-**Demo:** `OjaDesk.mp4` — 2:20 live walkthrough of the current desk
+**Demo:** [https://youtu.be/QX8PB4WDGYs](https://youtu.be/QX8PB4WDGYs) — 2:20 live walkthrough of the current desk
 
 Built for [Burn the Chat](https://www.burnthechat.com/), Application track, and Best Use of Monid.
 
@@ -107,18 +107,32 @@ npm run build
 
 ## Demo video
 
-`OjaDesk.mp4` is the current cut: 2 minutes 20 seconds, 1920×1080, recorded on the live desk with Demo Mode off.
+Watch the live cut: [https://youtu.be/QX8PB4WDGYs](https://youtu.be/QX8PB4WDGYs)
+
+`OjaDesk.mp4` is 2 minutes 20 seconds, 1920×1080, recorded on the live desk with Demo Mode off.
 
 | Time | On screen |
 |---|---|
 | 0:00 | Mama Bisi desk: score 73, 12 sales, 5 customers, 25 USDC |
-| 0:15 | Monid market check: beans, rice, chicken, salad. Ledger unchanged |
+| 0:15 | Spoken ask: price of beans, rice, chicken and salad |
+| 0:20 | Monid market check. One public Lagos price per food. Ledger unchanged |
 | 1:00 | Sale locked. Desk moves to 13 sales, 6 customers, score 78 |
 | 1:30 | Advance slider: amount, 5% fee, total due, sales to clear |
 | 1:45 | Confirm 25 USDC with the lender note and disbursement audit |
 | 2:00 | Advance marked active on the desk |
 
-Upload `OjaDesk.mp4` to YouTube as Unlisted, or to Loom, for the Burn the Chat form.
+### Monid in the demo
+
+At 0:15 the trader asks for four Lagos prices. ÒjàDesk does not invent those figures.
+
+1. The desk sends the market prompt to the server.
+2. The server calls Monid `search1api` once per food: beans, rice, chicken, salad.
+3. A naira figure is kept only when it is written next to that food on a public page.
+4. OpenUI draws the market screen: beans ₦1,705, rice ₦38,000, chicken ₦3,500, salad ₦7,500.
+5. The verify strip names the source page beside each price.
+6. The shop ledger stays unchanged. A public price is not a sale until the trader records one.
+
+That beat is the Best Use of Monid entry: Monid is the live market tool behind the screen, and the credit math stays in code.
 
 ## Submission
 
