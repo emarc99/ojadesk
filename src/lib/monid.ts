@@ -3,7 +3,7 @@
 const MONID = "https://api.monid.ai";
 const PROVIDER = "search1api";
 const ENDPOINT = "/search";
-const MAX_COST = 0.01;
+const MAX_COST = 0.02;
 const MAX_FOODS = 6;
 
 export type MarketHit = {
@@ -125,8 +125,10 @@ function otherFoodIndex(text: string, item: string, from: number, toward: "befor
 async function runSearch(
   query: string,
   signal?: AbortSignal,
+  crawl = 0,
 ): Promise<{ hits: MarketHit[]; costUsd: number }> {
-  const cached = cache.get(query);
+  const cacheKey = `${query}::${crawl}`;
+  const cached = cache.get(cacheKey);
   if (cached && Date.now() - cached.savedAt < HOUR) {
     return { hits: cached.hits, costUsd: cached.costUsd };
   }
@@ -143,7 +145,7 @@ async function runSearch(
     body: JSON.stringify({
       provider: PROVIDER,
       endpoint: ENDPOINT,
-      input: { query, max_results: 5, crawl_results: 0 },
+      input: { query, max_results: 5, crawl_results: crawl },
       maxCost: MAX_COST,
     }),
     signal,
@@ -153,7 +155,9 @@ async function runSearch(
     status?: string;
     cost?: { value?: number };
     price?: { amount?: { value?: number } };
-    output?: { results?: Array<{ title?: string; link?: string; snippet?: string }> };
+    output?: {
+      results?: Array<{ title?: string; link?: string; snippet?: string; content?: string }>;
+    };
     error?: { message?: string };
   } | null;
 
@@ -168,11 +172,11 @@ async function runSearch(
     .map((row) => ({
       title: row.title!.slice(0, 140),
       link: row.link!,
-      snippet: (row.snippet ?? "").slice(0, 280),
+      snippet: `${row.snippet ?? ""} ${row.content ?? ""}`.replace(/\s+/g, " ").trim().slice(0, 1600),
     }));
 
   const costUsd = body.cost?.value ?? body.price?.amount?.value ?? 0;
-  cache.set(query, { savedAt: Date.now(), hits, costUsd });
+  cache.set(cacheKey, { savedAt: Date.now(), hits, costUsd });
   return { hits, costUsd };
 }
 
@@ -183,7 +187,14 @@ export async function lookupMarket(prompt: string, signal?: AbortSignal): Promis
     ? foods.map((food) => ({ food, query: foodSearchQuery(food) }))
     : [{ food: "", query }];
 
-  const settled = await Promise.allSettled(searches.map((row) => runSearch(row.query, signal)));
+  const settled = await Promise.allSettled(
+    searches.map(async (row) => {
+      const first = await runSearch(row.query, signal, 0);
+      if (!row.food || pricesForItem(first.hits, row.food).length) return first;
+      const crawled = await runSearch(row.query, signal, 2);
+      return { hits: crawled.hits, costUsd: first.costUsd + crawled.costUsd };
+    }),
+  );
   const foodHits: Record<string, MarketHit[]> = {};
   const hits: MarketHit[] = [];
   const seen = new Set<string>();
