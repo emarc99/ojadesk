@@ -257,7 +257,8 @@ export default function OjaDesk() {
       let nextSession = sessionOverride ?? session;
       if (
         !sessionOverride &&
-        /sale|sold|bags|invoice|rice|₦|\d+\s+\w+/i.test(trimmed) &&
+        detectScreen(trimmed) !== "market" &&
+        /\bsale\b|\bsold\b|\bbags\b|\binvoice\b|\brice\b|₦|\d+\s+\w+/i.test(trimmed) &&
         !/credit|desk|score|simulate|advance|cheat|confirm/i.test(trimmed)
       ) {
         nextSession = parseAndStageSale(

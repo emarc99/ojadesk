@@ -25,7 +25,7 @@ export function detectScreen(prompt: string): "sale" | "desk" | "sim" | "confirm
     p.includes("sold") ||
     p.includes("invoice") ||
     p.includes("bags") ||
-    p.includes("rice") ||
+    /\brice\b/.test(p) ||
     p.includes("₦") ||
     /\d+\s+\w+/.test(p)
   ) {
