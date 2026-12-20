@@ -1,7 +1,7 @@
 "use client";
 
 import { Renderer, type LibraryActionEvent } from "@openuidev/react-lang";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { library } from "@/lib/openui-library";
 import { createToolProvider } from "@/lib/desk-tools";
@@ -10,30 +10,168 @@ import {
   loadSession,
   markInvoicePaid,
   parseAndStageSale,
+  resolveShop,
   saveSession,
   type ShopSession,
 } from "@/lib/shop-state";
+import { computeShopCredit } from "@/lib/credit-engine";
+import { detectScreen } from "@/lib/golden-screens";
 import { listTraderIds } from "@/lib/mock-traders";
-import { DEFAULT_MODEL, MODEL_OPTIONS } from "@/lib/models";
 
-const STARTERS = [
-  { label: "How's my shop?", prompt: "Show my credit desk" },
-  { label: "Record a sale", prompt: "Record a sale: 2 bags of rice 48000 each" },
-  { label: "Simulate advance", prompt: "Simulate a 25 USDC advance" },
-  { label: "Confirm", prompt: "Confirm advance request for 25 USDC" },
-  { label: "Try to cheat", prompt: "Show try to cheat" },
+const STEPS = [
+  { id: "desk" as const, n: "1", label: "Shop", prompt: "Show my credit desk" },
+  { id: "sale" as const, n: "2", label: "Sale", prompt: "Record a sale: 2 bags of rice 48000 each" },
+  { id: "sim" as const, n: "3", label: "Advance", prompt: "Simulate a 25 USDC advance" },
+  { id: "confirm" as const, n: "4", label: "Send", prompt: "Confirm advance request for 25 USDC" },
 ];
 
-const MODEL_PICKS = [
-  DEFAULT_MODEL,
-  "openai/gpt-6.2-astra",
-  "anthropic/claude-opus-5.5",
-  "google/gemini-4-neon",
-  "google/gemini-4-neon-free",
-].filter((id, i, arr) => arr.indexOf(id) === i);
+const GUIDE: Record<string, string> = {
+  desk: "See where the shop stands. Log a sale, or draw an advance if you’re eligible.",
+  sale: "Check the invoice. Mark it paid and it counts toward the score.",
+  sim: "Drag the amount. Fee and risk update here, then request it.",
+  confirm: "Read the note. Prepare the packet when the digits check out.",
+  cheat: "These attempts are blocked. The record does not change.",
+  market: "Monid reads public pages. A price there is not a sale until you record it.",
+};
+
+type ComposerSeed = { label: string; prompt: string; aria: string };
+
+function composerFor(
+  screen: "sale" | "desk" | "sim" | "confirm" | "cheat" | "market",
+  eligible: boolean,
+  drawAmount: number,
+): { placeholder: string; hint: string; seeds: ComposerSeed[] } {
+  const shop: ComposerSeed = {
+    label: "Back to shop",
+    prompt: "Show my credit desk",
+    aria: "How's my shop?",
+  };
+  const sale: ComposerSeed = {
+    label: "2 bags of rice",
+    prompt: "Record a sale: 2 bags of rice 48000 each",
+    aria: "Record a sale",
+  };
+  const sim: ComposerSeed = {
+    label: `Simulate ${drawAmount} USDC`,
+    prompt: `Simulate a ${drawAmount} USDC advance`,
+    aria: "Simulate advance",
+  };
+
+  if (screen === "sale") {
+    return {
+      placeholder: "Describe a different sale",
+      hint: "Mark this one paid on the invoice, or say another sale here.",
+      seeds: [shop],
+    };
+  }
+  if (screen === "sim") {
+    return {
+      placeholder: "Another amount, like 10 USDC",
+      hint: "Drag the slider, or type a different amount.",
+      seeds: [
+        { label: "10 USDC", prompt: "Simulate a 10 USDC advance", aria: "Simulate advance" },
+        {
+          label: "Send it",
+          prompt: `Confirm advance request for ${drawAmount} USDC`,
+          aria: "Confirm",
+        },
+      ],
+    };
+  }
+  if (screen === "confirm") {
+    return {
+      placeholder: "Ask for something else",
+      hint: "The note is ready. Prepare it above, or go back to the shop.",
+      seeds: [shop],
+    };
+  }
+  if (screen === "cheat") {
+    return {
+      placeholder: "Ask for the shop",
+      hint: "Those attempts stay blocked. The record does not change.",
+      seeds: [shop],
+    };
+  }
+  if (screen === "market") {
+    return {
+      placeholder: "Another market price",
+      hint: "Monid reads public pages. The shop ledger does not change.",
+      seeds: [shop],
+    };
+  }
+  return {
+    placeholder: eligible ? "A sale, a price, or 10 USDC" : "A sale, like 2 bags of rice 48000",
+    hint: "Type a sale or an amount. Ask a market price and Monid fetches the public pages.",
+    seeds: eligible
+      ? [sale, { label: "Rice price", prompt: "What is rice selling for in Lagos today?", aria: "Rice price" }, sim]
+      : [sale, { label: "Rice price", prompt: "What is rice selling for in Lagos today?", aria: "Rice price" }],
+  };
+}
+
+const TRADER_LABEL: Record<string, string> = {
+  strong: "Mama Bisi",
+  average: "Kiosk 14",
+  new: "New stall",
+  warned: "Risky Mart",
+};
+
+type SpeechResultEvent = {
+  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+};
+
+type DeskRecognition = {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: SpeechResultEvent) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+};
+
+function speechRecognition(): (new () => DeskRecognition) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as Window & {
+    SpeechRecognition?: new () => DeskRecognition;
+    webkitSpeechRecognition?: new () => DeskRecognition;
+  };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+
+function speakScreen() {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+  const title = document.querySelector(".oja-frame h1")?.textContent?.trim();
+  const lede = document.querySelector(".oja-lede")?.textContent?.trim();
+  const line = [title, lede].filter(Boolean).join(". ");
+  if (!line) return;
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(line);
+  utterance.rate = 1.02;
+  window.speechSynthesis.speak(utterance);
+}
+
+function DeskSkeleton() {
+  return (
+    <div className="oja-skeleton" aria-hidden>
+      <div className="oja-skel oja-skel-title" />
+      <div className="oja-skel oja-skel-line" />
+      <div className="oja-skel-band">
+        <div className="oja-skel" />
+        <div className="oja-skel" />
+        <div className="oja-skel" />
+        <div className="oja-skel" />
+      </div>
+      <div className="oja-skel-split">
+        <div className="oja-skel oja-skel-hero" />
+        <div className="oja-skel oja-skel-side" />
+      </div>
+    </div>
+  );
+}
 
 export default function OjaDesk() {
-  const [session, setSession] = useState<ShopSession>(defaultSession(true));
+  const [session, setSession] = useState<ShopSession>(defaultSession(false));
   const [hydrated, setHydrated] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [response, setResponse] = useState<string | null>(null);
@@ -41,7 +179,11 @@ export default function OjaDesk() {
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [mode, setMode] = useState<"golden" | "live" | null>(null);
-  const [model, setModel] = useState(DEFAULT_MODEL);
+  const [listening, setListening] = useState(false);
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  const recognitionRef = useRef<DeskRecognition | null>(null);
+  const [screen, setScreen] = useState<"sale" | "desk" | "sim" | "confirm" | "cheat" | "market">("desk");
+  const [visit, setVisit] = useState(0);
 
   useEffect(() => {
     const loaded = loadSession();
@@ -60,19 +202,16 @@ export default function OjaDesk() {
     [sessionJson],
   );
 
-  const modelLabel = useMemo(
-    () => MODEL_OPTIONS.find((m) => m.id === model)?.name ?? model,
-    [model],
-  );
-
   const runPrompt = useCallback(
-    async (text: string, sessionOverride?: ShopSession, toastAfter?: string) => {
+    async (text: string, sessionOverride?: ShopSession, toastAfter?: string, spoken = false) => {
       const trimmed = text.trim();
       if (!trimmed || isStreaming) return;
       setError(null);
       setToast(null);
       setIsStreaming(true);
-      setResponse("");
+      setScreen(detectScreen(trimmed));
+      setVisit((v) => v + 1);
+      setResponse(null);
       setPrompt("");
 
       let nextSession = sessionOverride ?? session;
@@ -104,7 +243,6 @@ export default function OjaDesk() {
             prompt: trimmed,
             session: nextSession,
             demoMode: nextSession.demoMode,
-            model,
           }),
         });
         if (!res.ok) {
@@ -126,13 +264,16 @@ export default function OjaDesk() {
         }
         setResponse(acc);
         if (toastAfter) setToast(toastAfter);
+        if (spoken) {
+          window.setTimeout(speakScreen, 500);
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : "Something went wrong");
       } finally {
         setIsStreaming(false);
       }
     },
-    [isStreaming, session, model],
+    [isStreaming, session],
   );
 
   useEffect(() => {
@@ -181,124 +322,235 @@ export default function OjaDesk() {
     [runPrompt, session],
   );
 
+  const credit = useMemo(
+    () => computeShopCredit(resolveShop(session)),
+    [session],
+  );
+  const stepIndex = STEPS.findIndex((step) => step.id === screen);
+  const drawAmount = Math.min(session.lastAdvanceAmount || 25, credit.maxAdvance || 25);
+  const composer = composerFor(screen, credit.eligible, drawAmount);
+  const shopName = TRADER_LABEL[session.traderId] ?? "Shop";
+
   return (
     <div className="oja-app">
-      <header className="oja-top">
-        <div>
-          <p className="oja-brand">ÒjàDesk</p>
-          <p className="oja-tagline">
-            A quiet credit atelier — ask once, work the screen.
-          </p>
+      <aside className="oja-field" aria-label="Brand">
+        <div className="oja-field-brand">
+          ÒjàDesk
+          <small>Merchant credit desk · {shopName}</small>
         </div>
-        <div className="oja-top-controls">
-          <label className="oja-toggle">
-            <input
-              type="checkbox"
-              checked={session.demoMode}
-              onChange={(e) =>
-                setSession((s) => ({ ...s, demoMode: e.target.checked }))
-              }
-            />
-            Demo
-          </label>
-          <select
-            className="oja-select"
-            value={session.traderId}
-            aria-label="Trader profile"
-            onChange={(e) =>
-              setSession((s) => ({
-                ...s,
-                traderId: e.target.value,
-                extraSales: [],
-              }))
-            }
-          >
-            {listTraderIds().map((id) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>
-          <select
-            className="oja-select"
-            value={model}
-            aria-label="Model"
-            disabled={session.demoMode}
-            title={
-              session.demoMode
-                ? "Turn off Demo to use live models"
-                : modelLabel
-            }
-            onChange={(e) => setModel(e.target.value)}
-          >
-            {MODEL_PICKS.map((id) => {
-              const opt = MODEL_OPTIONS.find((m) => m.id === id);
-              return (
-                <option key={id} value={id}>
-                  {opt?.name ?? id}
-                  {opt?.badge ? ` · ${opt.badge}` : ""}
-                </option>
-              );
-            })}
-          </select>
-          {mode ? <span className="oja-mode">{mode}</span> : null}
-        </div>
-      </header>
-
-      <main className="oja-main">
-        {error ? <div className="oja-callout is-warn">{error}</div> : null}
-        {toast ? <div className="oja-callout is-ok">{toast}</div> : null}
-        <div className={`oja-stage ${isStreaming ? "is-streaming" : ""}`}>
-          {response ? (
-            <Renderer
-              response={response}
-              library={library}
-              isStreaming={isStreaming}
-              onAction={onAction}
-              toolProvider={toolProvider}
-            />
+        <div className="oja-field-quote">
+          Every sale writes the next advance.
+          <span>Built for stalls that already move goods — not for pitch decks.</span>
+          {credit.eligible ? (
+            <span className="oja-field-accent">Draw up to {credit.maxAdvance} USDC</span>
           ) : (
-            <div className="oja-loading">Syncing desk signal…</div>
+            <span className="oja-field-accent">Grow the record to unlock</span>
           )}
         </div>
-      </main>
+      </aside>
 
-      <div className="oja-chips">
-        {STARTERS.map((s) => (
-          <button
-            key={s.label}
-            type="button"
-            className="oja-chip"
-            disabled={isStreaming}
-            onClick={() => void runPrompt(s.prompt)}
+      <div className={`oja-work ${isStreaming ? "is-streaming" : ""}`}>
+        <div className="oja-work-top">
+          <nav className="oja-steps" aria-label="Credit steps">
+            {STEPS.map((step, i) => {
+              const active = step.id === screen;
+              const done = stepIndex > i;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  className={`oja-step-bar ${active ? "is-active" : ""} ${done ? "is-done" : ""}`}
+                  aria-label={`${step.n}. ${step.label}`}
+                  aria-current={active ? "step" : undefined}
+                  title={step.label}
+                  disabled={isStreaming}
+                  onClick={() => void runPrompt(step.prompt)}
+                />
+              );
+            })}
+          </nav>
+
+          <details className="oja-menu">
+            <summary>Settings</summary>
+            <div className="oja-menu-panel">
+              {mode ? <span className="oja-mode">{mode}</span> : null}
+              <label className="oja-toggle">
+                <input
+                  type="checkbox"
+                  checked={session.demoMode}
+                  onChange={(e) =>
+                    setSession((s) => ({ ...s, demoMode: e.target.checked }))
+                  }
+                />
+                Demo mode
+              </label>
+              <label className="oja-field-label">
+                Shop
+                <select
+                  className="oja-select"
+                  value={session.traderId}
+                  aria-label="Trader profile"
+                  onChange={(e) => {
+                    const next = {
+                      ...session,
+                      traderId: e.target.value,
+                      extraSales: [],
+                    };
+                    setSession(next);
+                    void runPrompt("Show my credit desk", next);
+                  }}
+                >
+                  {listTraderIds().map((id) => (
+                    <option key={id} value={id}>
+                      {TRADER_LABEL[id] ?? id}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p className="oja-live-model">
+                {session.demoMode ? "Canned screens" : "Gemini 3.5 Flash Lite"}
+              </p>
+              <a
+                className="oja-gh"
+                href="https://github.com/emarc99/ojadesk"
+                target="_blank"
+                rel="noreferrer"
+              >
+                View on GitHub
+              </a>
+            </div>
+          </details>
+        </div>
+
+        <p className="oja-guide">{GUIDE[screen] ?? GUIDE.desk}</p>
+
+        <main className="oja-canvas" aria-busy={isStreaming}>
+          {error ? <div className="oja-banner is-warn">{error}</div> : null}
+          {toast ? (
+            <div className="oja-banner is-ok" role="status">
+              {toast}
+            </div>
+          ) : null}
+          <div className="oja-stage" data-screen={screen}>
+            {response ? (
+              <div key={`${screen}-${visit}`} className="oja-stage-in">
+                <Renderer
+                  response={response}
+                  library={library}
+                  isStreaming={isStreaming}
+                  onAction={onAction}
+                  toolProvider={toolProvider}
+                />
+              </div>
+            ) : (
+              <DeskSkeleton />
+            )}
+          </div>
+        </main>
+
+        <footer className="oja-dock" role="region" aria-label="Say it to the desk">
+          <form
+            className="oja-composer"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runPrompt(prompt);
+            }}
           >
-            {s.label}
-          </button>
-        ))}
+            <label className="oja-composer-kicker" htmlFor="oja-ask">
+              Say it
+            </label>
+            <input
+              id="oja-ask"
+              className="oja-input oja-input-ask"
+              value={prompt}
+              onChange={(e) => setPrompt(e.target.value)}
+              placeholder={composer.placeholder}
+              disabled={isStreaming}
+              aria-label="Message the desk"
+              enterKeyHint="send"
+            />
+            <div className="oja-composer-seeds" role="group" aria-label="Example phrases">
+              {composer.seeds.map((seed, i) => (
+                <button
+                  key={seed.aria}
+                  type="button"
+                  className={`oja-seed ${i === 0 ? "is-next" : ""}`}
+                  aria-label={seed.aria}
+                  disabled={isStreaming}
+                  onClick={() => void runPrompt(seed.prompt)}
+                >
+                  {seed.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              className={`oja-mic ${listening ? "is-on" : ""}`}
+              aria-label={listening ? "Stop listening" : "Speak to the desk"}
+              aria-pressed={listening}
+              disabled={isStreaming}
+              onClick={() => {
+                if (listening) {
+                  recognitionRef.current?.stop();
+                  setListening(false);
+                  return;
+                }
+                const Ctor = speechRecognition();
+                if (!Ctor) {
+                  setVoiceNote("This browser has no speech recognition. Type the sentence instead.");
+                  return;
+                }
+                const rec = new Ctor();
+                rec.lang = "en-US";
+                rec.interimResults = true;
+                rec.continuous = false;
+                rec.onresult = (event) => {
+                  const last = event.results[event.results.length - 1];
+                  const text = last?.[0]?.transcript?.trim() ?? "";
+                  if (!text) return;
+                  setPrompt(text);
+                  if (last?.isFinal) {
+                    setListening(false);
+                    void runPrompt(text, undefined, undefined, true);
+                  }
+                };
+                rec.onerror = () => {
+                  setListening(false);
+                  setVoiceNote("Couldn't hear that. Try again, or type it.");
+                };
+                rec.onend = () => setListening(false);
+                recognitionRef.current = rec;
+                setVoiceNote(null);
+                setListening(true);
+                rec.start();
+              }}
+            >
+              {listening ? "Listening" : "Speak"}
+            </button>
+            <button
+              type="submit"
+              className="oja-btn oja-btn-ask"
+              disabled={isStreaming || !prompt.trim()}
+            >
+              {isStreaming ? "…" : "Send"}
+            </button>
+          </form>
+          <div className="oja-composer-foot">
+            <p>{voiceNote ?? (listening ? "Listening. Say a sale or an amount." : composer.hint)}</p>
+            {screen === "cheat" ? null : (
+              <button
+                type="button"
+                className="oja-quiet"
+                aria-label="Try to cheat"
+                disabled={isStreaming}
+                onClick={() => void runPrompt("Show try to cheat")}
+              >
+                See what gets blocked
+              </button>
+            )}
+          </div>
+        </footer>
       </div>
-
-      <form
-        className="oja-bar"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void runPrompt(prompt);
-        }}
-      >
-        <input
-          className="oja-input"
-          value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          placeholder="Signal the desk… simulate 25 USDC · log a sale · credit desk"
-          disabled={isStreaming}
-        />
-        <button
-          type="submit"
-          className="oja-btn oja-btn-primary"
-          disabled={isStreaming || !prompt.trim()}
-        >
-          {isStreaming ? "…" : "Run"}
-        </button>
-      </form>
     </div>
   );
 }
