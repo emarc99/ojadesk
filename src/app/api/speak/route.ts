@@ -30,7 +30,16 @@ export async function POST(req: Request) {
         "x-goog-api-key": key,
       },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: `Say this clearly, in a calm female voice:\n${text}` }] }],
+        contents: [
+          {
+            parts: [
+              {
+                text,
+                speechMetadata: { style: "calm and clear" },
+              },
+            ],
+          },
+        ],
         generationConfig: {
           responseModalities: ["AUDIO"],
           speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } },
